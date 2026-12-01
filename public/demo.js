@@ -14,6 +14,8 @@ window.BKDemo = (function () {
     salon: {
       name: "Willow & Ash", tagline: "Hair & beauty in the heart of town", theme: { preset: "gold" }, font: "classic", ink: "#3b2a22", font2: "Playfair Display, Georgia, serif",
       about: "Willow & Ash is a relaxed, friendly salon for cuts, colour and beauty treatments. Our team of four has over thirty years of experience between them, and we'll always take time to talk through what you want before we start.",
+      me: "I'm Hannah. I opened Willow & Ash after fifteen years working in city-centre salons, because I wanted somewhere calmer where every client gets proper time.\n\nI specialise in lived-in colour and cuts that grow out well.",
+      intro: "Every appointment starts with a proper chat about what you want. Prices below are a guide – longer or thicker hair may cost a little more.",
       cats: [{ id: "cuts", name: "Cuts & styling" }, { id: "colour", name: "Colour" }, { id: "beauty", name: "Beauty" }],
       staff: [["Hannah", "Owner & senior stylist", null], ["Ffion", "Colour specialist", ["colour", "cuts"]], ["Leah", "Stylist", ["cuts"]], ["Grace", "Beauty therapist", ["beauty"]]],
       svcs: [["Cut & blow-dry", 60, 45, "cuts"], ["Restyle", 75, 55, "cuts"], ["Blow-dry", 45, 28, "cuts"], ["Full head colour", 120, 75, "colour", true], ["Half head highlights", 120, 85, "colour", true], ["Balayage", 180, 130, "colour", true], ["Toner & gloss", 45, 35, "colour"], ["Brow wax & tint", 30, 22, "beauty"], ["Gel manicure", 45, 28, "beauty"]],
@@ -22,6 +24,8 @@ window.BKDemo = (function () {
     barber: {
       name: "Northgate Barbers", tagline: "Walk in sharp. Walk out sharper.", theme: { preset: "mono" }, font: "modern", ink: "#1c1f22", font2: "DM Serif Display, Georgia, serif",
       about: "A proper barbershop: skin fades, scissor cuts, hot-towel shaves and beard work. Book online and skip the wait, or pop in and take your chances.",
+      me: "I'm Dan. I've been cutting hair for twelve years and opened Northgate so lads in town had a proper barbershop that runs on time.",
+      intro: "Walk-ins welcome when there's a gap, but booking online guarantees your slot.",
       cats: [{ id: "hair", name: "Haircuts" }, { id: "beard", name: "Beard & shave" }, { id: "kids", name: "Kids" }],
       staff: [["Dan", "Owner · fades and scissor work", null], ["Kyle", "Barber · beards and shaves", null], ["Tom", "Barber", ["hair", "kids"]]],
       svcs: [["Skin fade", 40, 20, "hair"], ["Scissor cut", 40, 20, "hair"], ["Buzz cut", 20, 12, "hair"], ["Fade & beard trim", 50, 26, "beard"], ["Beard trim & line-up", 20, 10, "beard"], ["Hot towel shave", 40, 22, "beard"], ["Kids cut (under 12)", 30, 14, "kids"]],
@@ -30,6 +34,8 @@ window.BKDemo = (function () {
     nails: {
       name: "Studio Nine", tagline: "Nails, lashes & brows", theme: { preset: "rose" }, font: "soft", ink: "#3a1825", font2: "Fraunces, Georgia, serif",
       about: "Studio Nine is a calm, appointment-only studio for nails, lashes and brows. Every set is done by hand, with products we'd use ourselves.",
+      me: "I'm Mia. I trained as a nail technician in 2018 and set up Studio Nine as a quiet, appointment-only space.",
+      intro: "All sets include cuticle care and a hand massage. Removals from other salons are an extra 15 minutes.",
       cats: [{ id: "nails", name: "Nails" }, { id: "lashes", name: "Lashes" }, { id: "brows", name: "Brows" }],
       staff: [["Mia", "Owner · nail tech", null], ["Seren", "Lash & brow artist", ["lashes", "brows"]]],
       svcs: [["Gel manicure", 45, 25, "nails"], ["BIAB overlay", 60, 35, "nails"], ["BIAB infill", 60, 32, "nails"], ["Acrylic full set", 90, 40, "nails", true], ["Nail art (per nail)", 5, 2, "nails"], ["Classic lash set", 90, 45, "lashes"], ["Russian volume set", 120, 60, "lashes"], ["Lash lift & tint", 50, 38, "lashes"], ["Brow lamination", 45, 35, "brows"], ["Brow wax & tint", 30, 18, "brows"]],
@@ -39,13 +45,15 @@ window.BKDemo = (function () {
 
   function seed(key) {
     var B = BRANDS[key] || BRANDS.salon, db = {};
-    db.settings = [{ id: 1, business_name: B.name, tagline: B.tagline, phone: "01234 567890", address: "12 High Street", email: "hello@example.com", about: B.about, timezone: "Europe/London", slot_step: 15, booking_window_days: 28, min_notice_mins: 60, cancel_cutoff_hours: 24, reminder_hours: 24, review_texts: true, hours: HOURS_STD, instagram: "", facebook: "", instagram_feed: "", categories: B.cats, qualifications: [], about_photo: "", deposit_pct: 0 }];
+    db.settings = [{ id: 1, business_name: B.name, tagline: B.tagline, phone: "01234 567890", address: "12 High Street", email: "hello@example.com", about: B.about, timezone: "Europe/London", slot_step: 15, booking_window_days: 28, min_notice_mins: 60, cancel_cutoff_hours: 24, reminder_hours: 24, review_texts: true, hours: HOURS_STD, instagram: "", facebook: "", instagram_feed: "", categories: B.cats, qualifications: [], about_photo: "", deposit_pct: 0,
+      about_me: B.me, home_photo: "", services_intro: B.intro, seo_title: "", seo_description: "", seo_area: "", seo_keywords: "" }];
+    db.staff_time_off = []; db.staff_requests = []; db.client_links = [];
     db.services = B.svcs.map(function (s, i) { return { id: "s" + i, name: s[0], mins: s[1], price: s[2], category: s[3], price_from: !!s[4], description: "", sort: i, active: true }; });
     db.staff = B.staff.map(function (p, i) {
       var ids = p[2] ? db.services.filter(function (s) { return p[2].indexOf(s.category) >= 0; }).map(function (s) { return s.id; }) : null;
-      return { id: "p" + i, user_id: i === 0 ? "demo-user" : null, name: p[0], email: "", phone: "", role: i === 0 ? "owner" : "staff", see_all: i === 0, takes_bookings: true, service_ids: ids, bio: p[1], photo_url: "", active: true, sort: i };
+      return { id: "p" + i, user_id: i === 0 ? "demo-user" : null, name: p[0], email: "", phone: "", role: i === 0 ? "owner" : "staff", see_all: i === 0, takes_bookings: true, service_ids: ids, bio: p[1], photo_url: "", active: true, sort: i, work_hours: null, breaks: [], outside_hours: false };
     });
-    db.site_config = [{ id: 1, plan: "pro", plans: { pro: { name: "Pro" } }, features: {}, sms_cap: 0, theme: B.theme, font: B.font, logo_url: logo(B.name, B.ink, B.font2), logo_dark_url: logo(B.name, "#f4ece6", B.font2), lock_name: false, credit_text: "Demo by JE Design", credit_url: "https://je-design.co.uk" }];
+    db.site_config = [{ id: 1, plan: "pro", plans: { pro: { name: "Pro" } }, features: {}, sms_cap: 0, theme: B.theme, font: B.font, logo_url: logo(B.name, B.ink, B.font2), logo_dark_url: logo(B.name, "#f4ece6", B.font2), lock_name: false, search_visible: false, credit_text: "Demo by JE Design", credit_url: "https://je-design.co.uk" }];
     // pretend bookings: last week to next week
     var bk = [], n = 0, rnd = 7;
     function r() { rnd = (rnd * 9301 + 49297) % 233280; return rnd / 233280; }
@@ -59,7 +67,7 @@ window.BKDemo = (function () {
           if (t + s.mins > h[1]) break;
           if (r() < (d < 0 ? 0.72 : d < 3 ? 0.62 : 0.35)) {
             var who = B.clients[Math.floor(r() * B.clients.length)];
-            bk.push({ id: "b" + (++n), service_id: s.id, service_name: s.name, mins: s.mins, price: s.price, date: date, start_min: t, end_min: t + s.mins, name: who, phone: "07700 900" + String(100 + n).slice(-3), email: null, notes: null, status: d < 0 ? (r() < 0.08 ? "no_show" : "done") : (r() < 0.05 ? "cancelled" : "booked"), source: r() < 0.7 ? "online" : "admin", created_at: new Date(+TODAY - 5 * 864e5).toISOString(), cancelled_at: null, confirmation_sent_at: new Date().toISOString(), reminder_sent_at: null, review_token: "rv" + n, review_sent_at: null, staff_id: p.id, overlap_ok: false, cancel_token: "ct" + n });
+            bk.push({ id: "b" + (++n), service_id: s.id, service_name: s.name, mins: s.mins, price: s.price, date: date, start_min: t, end_min: t + s.mins, name: who, phone: "07700 900" + String(100 + (who.split("").reduce(function (a, ch) { return (a * 31 + ch.charCodeAt(0)) % 899; }, 7))).slice(-3), email: null, notes: null, status: d < 0 ? (r() < 0.08 ? "no_show" : "done") : (r() < 0.05 ? "cancelled" : "booked"), source: r() < 0.7 ? "online" : "admin", created_at: new Date(+TODAY - 5 * 864e5).toISOString(), cancelled_at: null, confirmation_sent_at: new Date().toISOString(), reminder_sent_at: null, review_token: "rv" + n, review_sent_at: null, staff_id: p.id, overlap_ok: false, cancel_token: "ct" + n });
           }
           t += s.mins + (r() < 0.5 ? 0 : 15);
         }
@@ -108,7 +116,7 @@ window.BKDemo = (function () {
       my_access: function () { if (!session) return []; var o = db.staff[0]; return [{ role: "owner", staff_id: o.id, name: o.name, see_all: true, photo_url: "" }]; },
       is_admin: function () { return !!session; },
       staff_names: function () { return db.staff; },
-      staff_public: function () { return db.staff.filter(function (s) { return s.active && s.takes_bookings; }).map(function (s) { var rv = db.reviews.filter(function (r) { return r.staff_id === s.id; }); return { id: s.id, name: s.name, photo_url: s.photo_url, bio: s.bio, service_ids: s.service_ids, sort: s.sort, reviews: rv.length, rating: rv.length ? rv.reduce(function (a, r) { return a + r.rating; }, 0) / rv.length : null }; }); },
+      staff_public: function () { return db.staff.filter(function (s) { return s.active && s.takes_bookings; }).map(function (s) { var rv = db.reviews.filter(function (r) { return r.staff_id === s.id; }); return { id: s.id, name: s.name, photo_url: s.photo_url, bio: s.bio, service_ids: s.service_ids, sort: s.sort, work_hours: s.work_hours, breaks: s.breaks, outside_hours: s.outside_hours, reviews: rv.length, rating: rv.length ? rv.reduce(function (a, r) { return a + r.rating; }, 0) / rv.length : null }; }); },
       busy_slots: function () { return db.bookings.filter(function (b) { return b.status === "booked"; }).map(function (b) { return { date: b.date, start_min: b.start_min, end_min: b.end_min, staff_id: b.staff_id }; }); },
       reviews_summary: function () { var v = db.reviews.filter(function (r) { return !r.hidden; }); return [{ reviews: v.length, rating: v.length ? v.reduce(function (a, r) { return a + r.rating; }, 0) / v.length : 0 }]; },
       reviews_public: function (a) { return db.reviews.filter(function (r) { return !r.hidden && r.comment; }).slice(0, (a && a.n) || 6).map(function (r) { return Object.assign({ staff_name: staffName(r.staff_id) }, r); }); },
@@ -117,7 +125,9 @@ window.BKDemo = (function () {
       set_my_calendar: function () { return true; }, reset_my_calendar: function () { return true; },
       booking_by_token: function (a) { var b = db.bookings.filter(function (x) { return x.cancel_token === a.t; })[0]; return b ? [{ service_name: b.service_name, date: b.date, start_min: b.start_min, end_min: b.end_min, status: b.status, starts_at: b.date + "T12:00:00Z", first_name: b.name.split(" ")[0] }] : []; },
       review_info: function () { return null; }, submit_review: function () { return true; }, payment_link: function () { return null; },
-      site_feature: function () { return true; }
+      site_feature: function () { return true; },
+      set_staff_hours: function (a) { var p = db.staff.filter(function (x) { return x.id === a.p_staff; })[0]; if (p) { p.work_hours = a.p_hours; p.breaks = a.p_breaks || []; p.outside_hours = !!a.p_outside; } return !!p; },
+      booking_calendar: function (a) { var b = db.bookings.filter(function (x) { return x.cancel_token === a.t; })[0], c = db.settings[0]; return b ? [{ service_name: b.service_name, date: b.date, start_min: b.start_min, end_min: b.end_min, status: b.status, staff_name: staffName(b.staff_id), business_name: c.business_name, address: c.address, phone: c.phone }] : []; }
     };
     function hm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
     var FN = {
@@ -128,8 +138,9 @@ window.BKDemo = (function () {
         var free = function (p) { return !db.bookings.some(function (x) { return x.status === "booked" && x.date === b.date && x.staff_id === p.id && x.start_min < en && x.end_min > st; }); };
         var who = sid ? can.filter(function (p) { return p.id === sid && free(p); })[0] : can.filter(free)[0];
         if (!who) return [409, { error: "Sorry, that time's just been taken. Pick another." }];
-        db.bookings.push({ id: uid(), service_id: s.id, service_name: s.name, mins: s.mins, price: s.price, date: b.date, start_min: st, end_min: en, name: b.name, phone: b.phone, email: b.email || null, notes: b.notes || null, status: "booked", source: "online", created_at: new Date().toISOString(), staff_id: who.id, overlap_ok: false, cancel_token: uid() });
-        return [200, { ok: true, texted: false, booking: { service: s.name, staff: who.name, time: hm(st) } }];
+        var tok = uid();
+        db.bookings.push({ id: uid(), service_id: s.id, service_name: s.name, mins: s.mins, price: s.price, date: b.date, start_min: st, end_min: en, name: b.name, phone: b.phone, email: b.email || null, notes: b.notes || null, status: "booked", source: "online", created_at: new Date().toISOString(), staff_id: who.id, overlap_ok: false, cancel_token: tok });
+        return [200, { ok: true, texted: false, booking: { service: s.name, staff: who.name, time: hm(st), token: tok } }];
       },
       cancel: function (b) { var x = db.bookings.filter(function (y) { return y.id === b.id || (b.token && y.cancel_token === b.token); })[0]; if (x) { x.status = "cancelled"; x.cancelled_at = new Date().toISOString(); } return [200, { ok: true, texted: false }]; },
       "payment-request": function () { return [200, { ok: true, url: "#demo", texted: false }]; },

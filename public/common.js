@@ -154,7 +154,7 @@ window.BK = (() => {
   }
   function header(cfg) {
     const n = $("#bizName"); if (n) n.textContent = cfg.business_name || "Book an appointment";
-    const t = $("#bizTag"); if (t) t.textContent = String(cfg.tagline || "").split("·").map((x) => x.trim().replace(/ /g, "\u00a0")).filter(Boolean).join("\u00a0· ");
+    const t = $("#bizTag"); if (t) { const parts = String(cfg.tagline || "").split("·").map((x) => x.trim()).filter(Boolean); t.textContent = parts.length > 1 ? parts.map((x) => x.replace(/ /g, "\u00a0")).join("\u00a0· ") : (parts[0] || ""); }
     const c = $("#bizContact"); if (c) c.textContent = [cfg.address, cfg.phone].filter(Boolean).join("\u00a0· ");
   }
   function notConfigured() {
@@ -164,7 +164,42 @@ window.BK = (() => {
   // Service sections – editable in admin (settings.categories), with sensible defaults
   const DEFAULT_CATS = [{ id: "hair", name: "Hair" }, { id: "brows", name: "Brows" }, { id: "lashes", name: "Lashes" }, { id: "tan", name: "Spray tans" }];
   const cats = (cfg) => { const c = cfg && cfg.categories; return Array.isArray(c) && c.length ? c.filter((x) => x && x.id) : DEFAULT_CATS.slice(); };
-  return { sb, configured, cats, DEFAULT_CATS, $, $$, esc, pad, hm, toMin, money, price, dur, DAYS, FULL, MON, dow, addDays, daysBetween, longDate, shortDate, localNow, ukPhone, hoursFor, call, header, notConfigured };
+
+  // ---- "Add to calendar" links: Apple/Outlook file (1-hour reminder) + Google Calendar ----
+  function zonedToUtc(ds, mins, tz) {
+    var y = +ds.slice(0, 4), mo = +ds.slice(5, 7) - 1, d = +ds.slice(8, 10);
+    var guess = Date.UTC(y, mo, d, Math.floor(mins / 60), mins % 60);
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz || "Europe/London", hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(guess));
+      var g = {}; parts.forEach(function (p) { g[p.type] = p.value; });
+      var asLocal = Date.UTC(+g.year, +g.month - 1, +g.day, (+g.hour) % 24, +g.minute);
+      return new Date(guess - (asLocal - guess));
+    } catch (e) { return new Date(guess); }
+  }
+  function calStamp(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+  function calLinks(o) {
+    var start = zonedToUtc(o.date, o.start_min, o.tz), end = zonedToUtc(o.date, o.end_min, o.tz);
+    var details = (o.details || "") + (o.manage ? (o.details ? "\n" : "") + "Need to cancel? " + o.manage : "");
+    var google = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(o.title) +
+      "&dates=" + calStamp(start) + "/" + calStamp(end) + "&details=" + encodeURIComponent(details) + (o.location ? "&location=" + encodeURIComponent(o.location) : "");
+    var ics;
+    if (o.token && C.SUPABASE_URL && !C.DEMO) ics = C.SUPABASE_URL.replace(/\/+$/, "") + "/functions/v1/ics?t=" + encodeURIComponent(o.token);
+    else {
+      var esc2 = function (x) { return String(x || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); };
+      ics = "data:text/calendar;charset=utf-8," + encodeURIComponent(["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//JE Design//Bookings//EN", "BEGIN:VEVENT",
+        "UID:" + calStamp(start) + "-" + Math.random().toString(36).slice(2) + "@bookings", "DTSTAMP:" + calStamp(new Date()), "DTSTART:" + calStamp(start), "DTEND:" + calStamp(end),
+        "SUMMARY:" + esc2(o.title), o.location ? "LOCATION:" + esc2(o.location) : "", details ? "DESCRIPTION:" + esc2(details) : "",
+        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc2(o.title), "TRIGGER:-PT1H", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].filter(Boolean).join("\r\n"));
+    }
+    return { ics: ics, google: google };
+  }
+  function calButtons(o) {
+    var l = calLinks(o);
+    return '<div class="calbtns"><a class="btn ghost" href="' + esc(l.ics) + '" download="appointment.ics">Add to Apple / Outlook calendar</a>' +
+      '<a class="btn ghost" href="' + esc(l.google) + '" target="_blank" rel="noopener">Add to Google Calendar</a></div>' +
+      '<p class="small calnote">Apple and Outlook calendars get a reminder 1 hour before.</p>';
+  }
+  return { calLinks, calButtons, zonedToUtc, sb, configured, cats, DEFAULT_CATS, $, $$, esc, pad, hm, toMin, money, price, dur, DAYS, FULL, MON, dow, addDays, daysBetween, longDate, shortDate, localNow, ukPhone, hoursFor, call, header, notConfigured };
 })();
 
 // ---- Per-customer settings from the Developer tab: theme, logo, switched-off pages, footer credit ----
@@ -195,6 +230,9 @@ window.BK = (() => {
     }
     // Menus and footers
     each('a[href="gallery.html"]', function (a) { if (!a.closest(".tab-book")) a.hidden = !on("page_gallery"); });
+    each('a[href="services.html"]', function (a) { a.hidden = !on("page_services"); });
+    // Not on Google until the website provider switches it on
+    if (s.search_visible !== true && !document.querySelector('meta[name="robots"]')) { var mr = document.createElement("meta"); mr.name = "robots"; mr.content = "noindex, nofollow"; document.head.appendChild(mr); }
     each('a[href="about.html"]', function (a) { a.hidden = !on("page_about"); if (s.about_label && !a.hasAttribute("data-keep")) a.textContent = s.about_label; });
     each(".foot", function (ft) {
       var old = ft.querySelector(".credit"); if (old) { if (old.previousSibling && old.previousSibling.nodeType === 3) ft.removeChild(old.previousSibling); ft.removeChild(old); }
@@ -216,7 +254,7 @@ window.BK = (() => {
     if (!c) return cached; // not set up yet (14_platform.sql) – keep Lunell's defaults
     var team = r[1] && Array.isArray(r[1].data) ? r[1].data.length : 1;
     var site = { theme: c.theme, font: c.font, logo_url: c.logo_url, logo_dark_url: c.logo_dark_url, credit_text: c.credit_text, credit_url: c.credit_url,
-      features: c.features, plan: c.plan, plan_name: (c.plans && c.plans[c.plan] && c.plans[c.plan].name) || "", lock_name: !!c.lock_name, about_label: team > 1 ? "About us" : "About me" };
+      features: c.features, plan: c.plan, plan_name: (c.plans && c.plans[c.plan] && c.plans[c.plan].name) || "", lock_name: !!c.lock_name, search_visible: c.search_visible === true, about_label: team > 1 ? "About us" : "About me" };
     BK.site = site;
     if (window.LBTheme) window.LBTheme.save(site);
     whenReady(function () { applyPage(site); });
