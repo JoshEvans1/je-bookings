@@ -42,7 +42,7 @@ var Q=new URLSearchParams(location.search);
 var X=null,amt=0;
 function money(n){return '£'+Number(n).toFixed(2).replace(/\.00$/,'')}
 function vForm(){var amts=String(X.voucher_amounts||'25,50,75,100').split(',').map(function(x){return +x}).filter(function(x){return x>=5});
-  return '<p class="card-h">Gift vouchers</p><p>Give someone a gift they'll actually use. Vouchers are valid for '+(X.voucher_months||12)+' months and can be used on any treatment.</p>'
+  return '<p class="card-h">Gift vouchers</p><p>Give someone a gift they\'ll actually use. Vouchers are valid for '+(X.voucher_months||12)+' months and can be used on any treatment.</p>'
    +(X.online?'<form id="vf" novalidate><div class="amts" role="group" aria-label="Amount">'+amts.map(function(a){return '<button type="button" class="amt" data-a="'+a+'" aria-pressed="false">'+money(a)+'</button>'}).join('')+'<label class="amt-other">Other £<input name="other" inputmode="decimal" maxlength="6"></label></div>'
      +'<div class="grid2"><label><span>Who\'s it for? <span class="opt">optional</span></span><input name="to_name" maxlength="80"></label><label>Your name<input name="name" autocomplete="name" required maxlength="80"></label>'
      +'<label><span>Your email <span class="opt">we send the voucher here</span></span><input name="email" type="email" autocomplete="email" required maxlength="120"></label><label>Your mobile<input name="phone" type="tel" autocomplete="tel" required></label>'
