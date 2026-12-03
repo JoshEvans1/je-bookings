@@ -1625,3 +1625,60 @@ img.img-fb{background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:trans
 .stchip:hover{border-color:var(--accent-strong);transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(0,0,0,.4)}
 .stchip:disabled{opacity:.5;cursor:wait}
 .stlive{display:flex;align-items:center;gap:8px;margin:0}
+
+/* ---------- New home layout (body.home2). Sites with CLASSIC_HOME keep the arch layout above. ---------- */
+.home2 .aboutsec{position:relative;max-width:none;display:flex;align-items:flex-end;min-height:clamp(460px,72vh,680px);padding:clamp(28px,6vw,72px) max(5vw,16px);overflow:hidden;isolation:isolate;margin:0}
+.home2 .aboutsec .aphoto{position:absolute;inset:0;aspect-ratio:auto;min-height:0;max-width:none;margin:0;z-index:-1}
+.home2 .aphoto::after{content:"";display:block;position:absolute;inset:0;border:0;border-radius:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,.18) 40%,rgba(0,0,0,.66) 100%)}
+.home2 .aph-img,.home2 .aph-empty{border-radius:0;box-shadow:none}
+.home2 .aph-img{animation:h2zoom 18s ease-out both}
+@keyframes h2zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.home2 .aph-img{animation:none}}
+.home2 .atext{position:relative;max-width:1180px;width:100%;margin:0 auto;color:#fff}
+.home2 .atext .sec{color:#fff;font-size:clamp(36px,5vw,60px);line-height:1.04;margin:0 0 14px;max-width:20ch;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.home2 .atext .about p{color:rgba(255,255,255,.92);font-size:17px;max-width:52ch}
+.home2 .atext .about p:not(.amore)~p:not(.amore){display:none}
+.home2 .atext .amore{display:inline-block;margin:0 18px 10px 0}.home2 .atext .amore a{color:#fff}
+.home2 .h2-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:10px}
+.home2 .h2-cta .btn{margin:0!important;min-height:52px;padding-inline:26px;font-size:16px;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.h2-live{display:flex;flex-wrap:wrap;gap:8px}
+.lv{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;font-size:14px;font-weight:500;line-height:1.2;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:#fff;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lv i{width:8px;height:8px;border-radius:50%;background:#fff;flex:none}
+.lv-open i,.lv-next i{background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.25)}
+.lv-shut i{background:#fbbf24}
+a.lv:hover{background:rgba(255,255,255,.26)}
+/* No photo yet: soft theme background instead of a dark photo */
+.home2.h2-nophoto .aboutsec{min-height:0;background:var(--band)}
+.home2.h2-nophoto .aphoto{display:none}
+.home2.h2-nophoto .atext,.home2.h2-nophoto .atext .sec,.home2.h2-nophoto .atext .amore a{color:var(--ink);text-shadow:none}
+.home2.h2-nophoto .atext .about p{color:var(--ink)}
+.home2.h2-nophoto .lv{background:var(--card);border-color:var(--line);color:var(--ink)}
+/* Photo strip */
+.h2strip{padding-block:clamp(18px,3vw,30px) 0}
+.h2ph{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.h2ph::-webkit-scrollbar{display:none}
+.h2pt{flex:0 0 clamp(150px,22vw,230px);aspect-ratio:4/5;border-radius:16px;overflow:hidden;scroll-snap-align:start;background:var(--panel)}
+.h2pt img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.h2pt:hover img{transform:scale(1.05)}
+/* Faded photo behind the visit section and the closing band */
+.home2 .twocol,.home2 .ctaband{position:relative;isolation:isolate}
+.home2 .twocol::before,.home2 .ctaband::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--h2bg,none) center/cover no-repeat;opacity:.09;-webkit-mask-image:radial-gradient(ellipse at center,#000 35%,transparent 72%);mask-image:radial-gradient(ellipse at center,#000 35%,transparent 72%)}
+.home2 .ctaband::before{opacity:.18;-webkit-mask-image:none;mask-image:none}
+.home2 .twocol{max-width:none;padding-inline:max(5vw,16px)}
+.home2 .twocol>div{max-width:none}
+@media(min-width:901px){.home2 .twocol{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1180px;margin-inline:auto}}
+.h2map{margin-top:6px}
+.h2map iframe{display:block;width:100%;height:220px;border:0;border-radius:18px;background:var(--panel);filter:saturate(.85)}
+.h2map .btn{margin-top:12px}
+/* Reviews: one swipe row */
+.rv-wrap{position:relative}
+.home2 .rv-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 8px;gap:14px}
+.home2 .rv-grid::-webkit-scrollbar{display:none}
+.home2 .rv-card{flex:0 0 min(320px,82%);scroll-snap-align:start}
+.rv-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 10px 24px -14px rgba(0,0,0,.4)}
+.rv-nav:disabled{opacity:0;pointer-events:none}
+.rv-prev{left:-16px}.rv-next{right:-16px}
+@media(max-width:700px){.rv-nav{display:none}}
+.home2 .revsec.h2-off{display:none}
+.hsec{display:grid;gap:2px;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft,transparent)}
+@media(max-width:760px){.home2 .aboutsec{min-height:clamp(480px,82vh,640px)}.home2 .atext .about p{font-size:16px}}

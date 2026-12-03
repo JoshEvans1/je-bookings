@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203x"></script>
+<script src="theme.js?v=20261203y"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203x" defer></script>
+<script src="app.js?v=20261203y" defer></script>
 <title>Lunell Beauty – Hair Extensions, Brows, Lashes &amp; Spray Tans</title>
 <meta name="description" content="Lunell Beauty – hair extensions, brows, lashes and spray tans. Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203x">
+<link rel="stylesheet" href="style.css?v=20261203y">
 </head>
 <body class="home">
 <header class="top band">
@@ -37,14 +37,19 @@
     <div class="atext">
       <h2 class="sec" id="aHead">About</h2>
       <div id="about" class="about"><p>Lunell Beauty offers hair extensions, brows, lashes and spray tans. Book online any time – pick your treatment, choose a time that suits you, and you’ll get a confirmation straight away.</p></div>
-      <a class="btn primary" href="book.html">Book an appointment</a>
+      <div class="h2-cta"><a class="btn primary" href="book.html" id="heroBook">Book an appointment</a><span class="h2-live" id="liveRow" hidden></span></div>
     </div>
+  </section>
+
+  <section class="band h2strip" id="phStrip" hidden aria-label="Photos">
+    <div class="wrap"><div class="h2ph" id="phRow"></div></div>
   </section>
 
   <section class="band wrap twocol" aria-label="Visiting">
     <div>
       <h2 class="sec">Visit</h2>
       <dl class="visit" id="visit"></dl>
+      <div class="h2map" id="mapBox" hidden></div>
     </div>
     <div>
       <h2 class="sec">Opening hours</h2>
@@ -54,7 +59,7 @@
 
   <section class="band wrap revsec" id="revSec" aria-labelledby="rHead" hidden>
     <div class="rv-head"><h2 class="sec" id="rHead">What clients say</h2><p class="rv-sum" id="rvSum"></p></div>
-    <div class="rv-grid" id="rvGrid"></div>
+    <div class="rv-wrap"><div class="rv-grid" id="rvGrid"></div><button type="button" class="rv-nav rv-prev" aria-label="Previous reviews" hidden>‹</button><button type="button" class="rv-nav rv-next" aria-label="More reviews" hidden>›</button></div>
   </section>
 
   <section class="band ctaband">
@@ -67,8 +72,8 @@
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261203x"></script>
-<script src="common.js?v=20261203x"></script>
+<script src="config.js?v=20261203y"></script>
+<script src="common.js?v=20261203y"></script>
 <script>
 (function(){
 "use strict";
@@ -134,7 +139,67 @@ async function loadReviews(){
   $('#rvGrid').innerHTML=list.map(function(x){return '<figure class="rv-card">'+st(x.rating)+'<blockquote>“'+esc(x.comment)+'”</blockquote><figcaption><b>'+esc(x.client_name||'Client')+'</b> · '+esc(x.service_name)+(x.staff_name?' with '+esc(x.staff_name):'')+'</figcaption></figure>'}).join('');
   $('#revSec').hidden=false;
 }
-if(!BK.sb)BK.notConfigured();else{load().catch(function(){});loadReviews().catch(function(){})}
+// ---------- New home layout: full photo, next free time, open now, map, photo strip, swipe reviews ----------
+// Sites that keep the classic home page set CLASSIC_HOME in their config.js (Lunell)
+var H2=!(window.BOOKING_CONFIG||{}).CLASSIC_HOME;
+if(H2)document.body.classList.add('home2');
+var HS={},H2CFG=null;function hsOn(k){return HS[k]!==false}
+function when(ds,t){var now=BK.localNow(H2CFG.timezone),d=BK.daysBetween(now.date,ds),dt=new Date(ds+'T12:00:00Z');
+  var day=d===0?'today':d===1?'tomorrow':d<7?BK.FULL[BK.dow(ds)]:BK.DAYS[BK.dow(ds)]+' '+dt.getUTCDate()+' '+BK.MON[dt.getUTCMonth()];return day+', '+hm(t)}
+function openNow(cfg){
+  var now=BK.localNow(cfg.timezone),h=BK.hoursFor(cfg,now.date);
+  if(h&&now.min>=h[0]&&now.min<h[1])return '<span class="lv lv-open"><i></i>Open now · closes '+hm(h[1])+'</span>';
+  if(h&&now.min<h[0])return '<span class="lv lv-shut"><i></i>Closed · opens '+hm(h[0])+'</span>';
+  for(var i=1;i<8;i++){var ds=BK.addDays(now.date,i),x=BK.hoursFor(cfg,ds);if(x)return '<span class="lv lv-shut"><i></i>Closed · opens '+(i===1?'tomorrow':BK.FULL[BK.dow(ds)])+' '+hm(x[0])+'</span>'}
+  return '';
+}
+// Earliest time anyone can take the shortest treatment (same rules as the booking page)
+async function nextFree(cfg,services){
+  var mins=Math.min.apply(null,services.map(function(s){return +s.mins||0}).filter(function(m){return m>0}));if(!isFinite(mins))return null;
+  var now=BK.localNow(cfg.timezone),span=Math.min(+cfg.booking_window_days||28,21),to=BK.addDays(now.date,span);
+  var r=await Promise.all([BK.sb.rpc('busy_slots',{from_date:now.date,to_date:to}),BK.sb.rpc('staff_public')]);if(r[0].error)return null;
+  var busy=r[0].data||[],team=r[1].error||!Array.isArray(r[1].data)?[]:r[1].data,step=Math.max(+cfg.slot_step||15,5),notice=+cfg.min_notice_mins||0;
+  var people=team.length?team:[null];
+  for(var i=0;i<=span;i++){var ds=BK.addDays(now.date,i),shop=BK.hoursFor(cfg,ds),day=busy.filter(function(b){return b.date===ds}),best=null;
+    people.forEach(function(p){var w=shop;
+      if(p){if(day.some(function(b){return b.staff_id===p.id&&+b.start_min===0&&+b.end_min===1440}))return;
+        if(p.work_hours&&typeof p.work_hours==='object'){var own=p.work_hours[String(BK.dow(ds))];w=Array.isArray(own)?[+own[0],+own[1]]:null;if(w&&!p.outside_hours)w=shop?[Math.max(w[0],shop[0]),Math.min(w[1],shop[1])]:null}}
+      if(!w||w[0]>=w[1])return;
+      for(var t=w[0];t+mins<=w[1];t+=step){if(best!==null&&t>=best)break;
+        if(i*1440+t-now.min<notice)continue;
+        var clash=day.some(function(b){return (p?b.staff_id===p.id:true)&&+b.start_min<t+mins&&t<+b.end_min});
+        var brk=p&&Array.isArray(p.breaks)&&p.breaks.some(function(b){return (b.day==null||+b.day===BK.dow(ds))&&+b.start<t+mins&&t<+b.end});
+        if(!clash&&!brk){best=t;break}}});
+    if(best!==null)return {ds:ds,t:best};
+  }
+  return null;
+}
+function feedPics(cfg){var u=String(cfg.instagram_feed||'');if(!/^https:\/\//.test(u))return Promise.resolve([]);
+  return fetch(u).then(function(r){return r.ok?r.json():{}}).then(function(d){return (d.posts||[]).map(function(p){var s=p.sizes||{};return (s.medium&&s.medium.mediaUrl)||(s.small&&s.small.mediaUrl)||p.thumbnailUrl||p.mediaUrl}).filter(function(x){return /^https:\/\//.test(x||'')}).slice(0,10)}).catch(function(){return []})}
+async function home2(){
+  var r=await Promise.all([BK.sb.from('settings').select('*').eq('id',1).single(),BK.sb.from('services').select('*').eq('active',true)]);
+  var cfg=r[0].data;if(!cfg)return;H2CFG=cfg;HS=cfg.home_sections||{};
+  var bg=cfg.about_photo||cfg.home_photo;if(bg)document.body.style.setProperty('--h2bg','url("'+String(bg).replace(/["\\]/g,'')+'")');
+  document.body.classList.toggle('h2-nophoto',!(cfg.home_photo||cfg.about_photo));
+  var live=[],nx='';
+  var paint=function(){var el=$('#liveRow');el.innerHTML=nx+live.join('');el.hidden=!(nx||live.length)};
+  if(hsOn('open')){var o=openNow(cfg);if(o)live.push(o)}
+  paint();
+  if(hsOn('slot')&&r[1].data&&r[1].data.length){nextFree(cfg,r[1].data).then(function(n){if(!n)return;
+    nx='<a class="lv lv-next" href="book.html?d='+n.ds+'"><i></i>Next free: '+esc(when(n.ds,n.t))+'</a>';paint()}).catch(function(){})}
+  if(hsOn('map')&&cfg.address){var q=encodeURIComponent(cfg.address);
+    $('#mapBox').innerHTML='<iframe title="Map showing '+esc(cfg.business_name||'us')+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q='+q+'&z=15&output=embed"></iframe><a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination='+q+'" target="_blank" rel="noopener">Get directions →</a>';$('#mapBox').hidden=false}
+  if(hsOn('photos')){feedPics(cfg).then(function(list){if(list.length<3)return;
+    var to=BK.feat('page_gallery')?'gallery.html':'book.html';
+    $('#phRow').innerHTML=list.map(function(u){return '<a class="h2pt" href="'+to+'"><img src="'+esc(u)+'" alt="" loading="lazy"></a>'}).join('');$('#phStrip').hidden=false})}
+  if(!hsOn('reviews'))$('#revSec').classList.add('h2-off');
+}
+// Reviews: one swipe row, with arrows on bigger screens
+(function(){var g=$('#rvGrid'),pv=document.querySelector('.rv-prev'),nb=document.querySelector('.rv-next');if(!g||!pv)return;
+  function upd(){var over=g.scrollWidth>g.clientWidth+4;pv.hidden=nb.hidden=!over||!H2;pv.disabled=g.scrollLeft<4;nb.disabled=g.scrollLeft+g.clientWidth>=g.scrollWidth-4}
+  pv.onclick=function(){g.scrollBy({left:-g.clientWidth*0.9,behavior:'smooth'})};nb.onclick=function(){g.scrollBy({left:g.clientWidth*0.9,behavior:'smooth'})};
+  g.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);new MutationObserver(upd).observe(g,{childList:true});})();
+if(!BK.sb)BK.notConfigured();else{load().catch(function(){});loadReviews().catch(function(){});if(H2)home2().catch(function(){})}
 })();
 </script>
 </body>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203x"></script>
+<script src="theme.js?v=20261203y"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203x" defer></script>
+<script src="app.js?v=20261203y" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203x">
+<link rel="stylesheet" href="style.css?v=20261203y">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -163,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203x"></script>
-<script src="common.js?v=20261203x"></script>
-<script src="extras.js?v=20261203x" defer></script>
-<script src="qr.js?v=20261203x" defer></script>
-<script src="pay.js?v=20261203x" defer></script>
-<script src="grow.js?v=20261203x" defer></script>
+<script src="config.js?v=20261203y"></script>
+<script src="common.js?v=20261203y"></script>
+<script src="extras.js?v=20261203y" defer></script>
+<script src="qr.js?v=20261203y" defer></script>
+<script src="pay.js?v=20261203y" defer></script>
+<script src="grow.js?v=20261203y" defer></script>
 <script>
 (function(){
 "use strict";
@@ -604,8 +604,8 @@ function renderSettings(){
   // Plan & extras: what's on, and one tap to add or change it in their JE Design account (where billing lives)
   const planLine=(()=>{if(!site.plan_name)return '';const F=site.features||{},demo=!!(window.BOOKING_CONFIG||{}).DEMO,acc='https://je-design.co.uk/account.html',je=/je-design\.co\.uk/.test(site.credit_url||'https://je-design.co.uk');
     if(!je)return `<p class="planline"><span>Your plan: <b>${esc(site.plan_name)}</b></span><span>To change your plan, get in touch with your website provider.</span></p>`;
-    const X=[['texts','More text reminders','150 extra texts a month','£10']].concat(true?[['nobadge','Remove the JE Design badge','From the corner of your website','£2']]:[]);
-    const inc=k=>site.plan==='pro'&&k!=='nobadge',on=k=>inc(k)||(k==='nobadge'?F.no_badge===true:F[k]===true);
+    const X=[['texts','More text reminders','150 extra texts a month','£12']].concat(true?[['nobadge','Remove the JE Design badge','From the corner of your website','£2']]:[]);
+    const inc=k=>false,on=k=>inc(k)||(k==='nobadge'?F.no_badge===true:F[k]===true);
     const link=k=>demo?'https://je-design.co.uk/pricing.html':acc+'?add='+k+'#plan';
     return `<div class="pex"><div class="pex-h"><div><span class="opt">Your plan</span><b>${esc(site.plan_name)}</b></div><div class="pex-a"><a class="ab ab-ns" href="https://je-design.co.uk/plans.html" target="_blank" rel="noopener">Compare plans</a><a class="ab ab-pay" href="${demo?'https://je-design.co.uk/pricing.html':acc+'#plan'}" target="_blank" rel="noopener">${site.plan==='pro'?'Manage plan':'Upgrade'}</a></div></div>
       <div class="pex-x">${X.map(x=>`<div class="pex-i${on(x[0])?' on':''}"><div><b>${x[1]}</b><span>${x[2]}</span></div>${on(x[0])?'<span class="pex-on">'+BK.icon('check',14)+(inc(x[0])?' Included':' On')+'</span>':`<a class="ab ab-ns" href="${link(x[0])}" target="_blank" rel="noopener">Add · ${x[3]}/mo</a>`}</div>`).join('')}</div>
@@ -624,8 +624,9 @@ function renderSettings(){
     <label><span>County <span class="opt">optional</span></span><input name="addr_county" value="${esc(c.addr_county||'')}" autocomplete="address-level1"></label>
     <label>Postcode<input name="addr_postcode" value="${esc(c.addr_postcode||'')}" autocomplete="postal-code" style="text-transform:uppercase" maxlength="10"></label>`:`<label class="full">Address<input name="address" value="${esc(c.address)}"></label>`}</div>`)
   +sec('home','❝','About '+(c.business_name||'the business')+' (home page)',c.about?(cut(c.about)):'Not written yet',`
-    ${'home_photo' in c?`<div class="stf-ph">${c.home_photo?`<img class="ab-ph" src="${esc(c.home_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="home_photo" hidden></label>${c.home_photo?'<button type="button" class="ab ab-cx" data-sphotorm="home_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">Shown next to “About ${esc(c.business_name||'us')}” on the home page – your salon, your work, or your logo.</p></div></div>`:''}
+    ${'home_photo' in c?`<div class="stf-ph">${c.home_photo?`<img class="ab-ph" src="${esc(c.home_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="home_photo" hidden></label>${c.home_photo?'<button type="button" class="ab ab-cx" data-sphotorm="home_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">${(window.BOOKING_CONFIG||{}).CLASSIC_HOME?`Shown next to “About ${esc(c.business_name||'us')}” on the home page – your salon, your work, or your logo.`:'Shown big across the top of your home page. A wide photo of your place or your work looks best.'}</p></div></div>`:''}
     <label><span>About the business <span class="opt">what you do and where – leave a blank line between paragraphs</span></span><textarea name="about" rows="7" maxlength="3000">${esc(c.about||'')}</textarea></label>
+    ${'home_sections' in c?(()=>{const hs=c.home_sections||{};return `<div class="hsec"><span class="opt">Show on your home page</span><label class="dv-tg"><input type="checkbox" name="hs_slot"${hs.slot!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Next free time <span class="opt">by the Book button</span></label><label class="dv-tg"><input type="checkbox" name="hs_open"${hs.open!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Open now or closed <span class="opt">from your opening hours</span></label><label class="dv-tg"><input type="checkbox" name="hs_map"${hs.map!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Map and directions <span class="opt">needs your address</span></label><label class="dv-tg"><input type="checkbox" name="hs_photos"${hs.photos!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Photo strip <span class="opt">from your Instagram gallery feed</span></label><label class="dv-tg"><input type="checkbox" name="hs_reviews"${hs.reviews!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Client reviews</label></div>`})():''}
     <p class="msg" id="hpMsg"></p>`)
   +('about_me' in c?sec('me','☺',(BK.site&&BK.site.about_label==='About us')?'About us page':'About me page',c.about_me?(cut(c.about_me)):'Not written yet',`
     <div class="stf-ph">${c.about_photo?`<img class="ab-ph" src="${esc(c.about_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="about_photo" hidden></label>${c.about_photo?'<button type="button" class="ab ab-cx" data-sphotorm="about_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">A photo of you. A portrait photo works best.</p></div></div>
@@ -636,7 +637,7 @@ function renderSettings(){
     <label><span>Intro text <span class="opt">optional – shown above your treatment menu. Prices and times come from the Services tab.</span></span><textarea name="services_intro" rows="5" maxlength="3000">${esc(c.services_intro||'')}</textarea></label>
     ${'services_style' in c?`<div class="svst"><span class="opt">How your Services page looks</span><label class="chkline"><input type="radio" name="services_style" value="categories"${c.services_style!=='list'?' checked':''}> <span><b>Category pages</b> – a box for each section, each with its own page (photo, what you offer, starting price). Edit them on the Services tab.</span></label><label class="chkline"><input type="radio" name="services_style" value="list"${c.services_style==='list'?' checked':''}> <span><b>Full price list</b> – every treatment with its price on one page</span></label></div>`:''}
     ${'show_prices' in c?`<label class="dv-tg"><input type="checkbox" name="show_prices"${c.show_prices!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Show prices on the services page <span class="opt">turn off to show treatments and times only</span></label>`:''}`):'')
-  +(BK.site&&BK.site.plan!=='pro'&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">On the Solo plan a small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £2 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
+  +(BK.site&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">A small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £2 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
   +sec('links','🔗','Booking buttons','Instagram, Facebook and Google: let clients book in one tap',(()=>{const o=location.origin,L=(S.services||S.svcs||[]).filter(x=>x.active!==false);
     const cp=(u,l)=>`<div class="lnk"><code>${esc(u)}</code><button type="button" class="ab ab-ns" data-copy="${esc(u)}">${l||'Copy'}</button></div>`;
     return `<p class="small" style="margin:0 0 10px">Your booking link: put it anywhere clients find you.</p>${cp(o+'/book.html','Copy link')}
@@ -683,7 +684,7 @@ $('#setForm').addEventListener('submit',async e=>{
   for(let d=0;d<7;d++){const a=toMin(f['from'+d].value),b=toMin(f['to'+d].value);
     if(f['open'+d].checked){if(b<=a){m.textContent=FULL[d]+': closing time must be after opening.';return}hours[d]=[a,b]}else hours[d]=null}
   const row=Object.assign({business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.addr_street?[f.addr_street.value,f.addr_area.value,f.addr_town.value,f.addr_county.value,f.addr_postcode.value.toUpperCase()].map(x=>x.trim()).filter(Boolean).join(', '):f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),
-    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:f.reminder_hours?+f.reminder_hours.value:S.cfg.reminder_hours,hours},f.about_me?{about_me:f.about_me.value.trim()}:{},f.services_intro?{services_intro:f.services_intro.value.trim()}:{},f.seo_title?{seo_title:f.seo_title.value.trim(),seo_description:f.seo_description.value.trim(),seo_area:f.seo_area.value.trim(),seo_keywords:f.seo_keywords.value.trim()}:{},f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{},f.review_texts?{review_texts:f.review_texts.checked}:{},f.owner_texts?{owner_texts:f.owner_texts.checked}:{},f.staff_texts?{staff_texts:f.staff_texts.checked}:{},f.show_prices?{show_prices:f.show_prices.checked}:{},f.services_style?{services_style:(f.querySelector('[name=services_style]:checked')||{}).value||'categories'}:{},f.addr_street?{addr_street:f.addr_street.value.trim(),addr_area:f.addr_area.value.trim(),addr_town:f.addr_town.value.trim(),addr_county:f.addr_county.value.trim(),addr_postcode:f.addr_postcode.value.trim().toUpperCase()}:{},f.reminder_hours?{}:{});
+    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:f.reminder_hours?+f.reminder_hours.value:S.cfg.reminder_hours,hours},f.about_me?{about_me:f.about_me.value.trim()}:{},f.services_intro?{services_intro:f.services_intro.value.trim()}:{},f.hs_slot?{home_sections:{slot:f.hs_slot.checked,open:f.hs_open.checked,map:f.hs_map.checked,photos:f.hs_photos.checked,reviews:f.hs_reviews.checked}}:{},f.seo_title?{seo_title:f.seo_title.value.trim(),seo_description:f.seo_description.value.trim(),seo_area:f.seo_area.value.trim(),seo_keywords:f.seo_keywords.value.trim()}:{},f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{},f.review_texts?{review_texts:f.review_texts.checked}:{},f.owner_texts?{owner_texts:f.owner_texts.checked}:{},f.staff_texts?{staff_texts:f.staff_texts.checked}:{},f.show_prices?{show_prices:f.show_prices.checked}:{},f.services_style?{services_style:(f.querySelector('[name=services_style]:checked')||{}).value||'categories'}:{},f.addr_street?{addr_street:f.addr_street.value.trim(),addr_area:f.addr_area.value.trim(),addr_town:f.addr_town.value.trim(),addr_county:f.addr_county.value.trim(),addr_postcode:f.addr_postcode.value.trim().toUpperCase()}:{},f.reminder_hours?{}:{});
   if(window.LBP)Object.assign(row,LBP.settingsRow(f));
   m.textContent='Saving…';
   const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
