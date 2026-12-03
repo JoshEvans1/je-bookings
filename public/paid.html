@@ -38,6 +38,7 @@
 <script src="common.js?v=20261203g"></script>
 <script>
 (function(){
+  if(window.BK&&BK.sb&&BK.header)BK.sb.from('settings').select('*').eq('id',1).single().then(function(r){if(r&&r.data)BK.header(r.data)});
   if(/cancelled/.test(location.search)){
     document.getElementById('box').innerHTML='<p class="ok">Payment not completed</p><p>No money has been taken. You can use the same link again whenever you’re ready.</p><p><a href="index.html">Back to the home page</a></p>';
   }

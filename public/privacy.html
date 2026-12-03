@@ -33,7 +33,7 @@
 <main class="band wrap doc">
   <h2 class="h" style="display:block">Privacy</h2>
   <p class="small">Last updated 1 December 2026</p>
-  <p><span data-biz>Lunell Beauty</span> is a beauty business <span data-where>based in CF38, South Wales</span>. We run this website and booking system, and we're responsible for the personal details you give us. This page explains what we collect, why, and your rights.</p>
+  <p><span data-biz>This business</span> <span data-where>is a local business in the UK</span>. We run this website and booking system, and we're responsible for the personal details you give us. This page explains what we collect, why, and your rights.</p>
 
   <h2>What we collect</h2>
   <ul>
@@ -77,7 +77,7 @@
   </ul>
 
   <h2>Your rights</h2>
-  <p>You can ask us for a copy of your details, to correct them, or to delete them, and you can object to us asking for ratings. Contact us <span data-contact>through Instagram or Facebook</span>. We'll reply within one month.</p>
+  <p>You can ask us for a copy of your details, to correct them, or to delete them, and you can object to us asking for ratings. Contact us <span data-contact>using the details on our home page</span>. We'll reply within one month.</p>
   <p>If you're unhappy with how we've handled your details, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk" target="_blank" rel="noopener">ico.org.uk</a>.</p>
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="index.html">Home</a> · <a href="admin.html">Owner login</a></footer>
@@ -88,10 +88,10 @@
 "use strict";
 // Fill in contact details from Settings so this page stays up to date
 var BK=window.BK;if(!BK||!BK.sb)return;
-BK.sb.from('settings').select('business_name,phone,email,address,instagram,facebook').eq('id',1).single().then(function(r){
-  var c=r&&r.data;if(!c)return;var esc=BK.esc,ways=[];
+BK.sb.from('settings').select('*').eq('id',1).single().then(function(r){
+  var c=r&&r.data;if(!c)return;var esc=BK.esc,ways=[];if(BK.header)BK.header(c);
   if(c.business_name)Array.prototype.forEach.call(document.querySelectorAll('[data-biz]'),function(e){e.textContent=c.business_name});
-  if(c.address)document.querySelector('[data-where]').textContent='at '+c.address;
+  if(c.address)document.querySelector('[data-where]').textContent='is based at '+c.address;
   if(c.email)ways.push('by email at <a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>');
   if(c.phone)ways.push('by phone or text on <a href="tel:'+esc(String(c.phone).replace(/\s/g,''))+'">'+esc(c.phone)+'</a>');
   var ig=String(c.instagram||'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');
