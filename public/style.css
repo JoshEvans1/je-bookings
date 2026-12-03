@@ -1575,3 +1575,20 @@ html[data-theme=dark] .rent-w.paid{background:#23331e;border-color:#4f6b45}html[
 .tp-k{text-align:left;align-items:flex-start}
 .rp-stats .rp-lead span{color:var(--ink);opacity:.8}
 .dfil-s button[aria-pressed=true] .cn{color:inherit;opacity:.7}
+/* Phones: log in + light/dark switch sit level with the business name, not stuck to the top edge */
+@media(max-width:600px){
+  .top .bar>.themetg{top:7px}
+  .top .bar>.loginlink{top:12px}
+  .top .bar>.brandlink{max-width:calc(100% - 150px)}
+}
+/* Phones: the powered-by badge shrinks to a small "JE." chip, hides while typing,
+   and on the demos it's left out (the demo "Plans" button already carries the JE logo) */
+@media(max-width:600px){
+  #jePowered{padding:7px 9px}
+  #jePowered .jp-l{display:none}
+  body.typing #jePowered{opacity:0;pointer-events:none}
+  body.is-demo #jePowered{display:none}
+}
+.img-fb-i{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:color-mix(in srgb,var(--accent) 30%,var(--bg));color:var(--ink);font:600 15px var(--f-body)}
+img.img-fb{background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:transparent}
+.vx-acts form[data-xf=redeem]{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vx-acts form[data-xf=redeem] input[name=note]{grid-column:1/-1}.vx-acts form[data-xf=redeem] button{justify-self:start}

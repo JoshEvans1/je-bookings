@@ -358,7 +358,11 @@ window.BK = (() => {
     if (st && ((st.plan === "starter" && feats.no_badge !== true) || isDemo || isDiary) && !document.getElementById("jePowered")) { // the diary shows it on every plan (only the business sees it)
       // always bottom right, on every page
       var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
-      pw.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; document.body.appendChild(pw);
+      pw.innerHTML = '<span class="jp-l">Powered by </span><b>JE<i>.</i><span class="jp-l"> Design</span></b>'; document.body.appendChild(pw);
+      if (isDemo) document.body.classList.add("is-demo");
+      // Phones: hide while typing so it never sits over a form box or the keyboard
+      document.addEventListener("focusin", function (e) { if (e.target.matches && e.target.matches("input,textarea,select")) document.body.classList.add("typing"); });
+      document.addEventListener("focusout", function () { document.body.classList.remove("typing"); });
       document.body.classList.add("has-badge");
     }
     // Not on Google until the website provider switches it on
@@ -399,3 +403,15 @@ window.BK = (() => {
     return site;
   }).catch(function () { return cached; });
 })();
+
+// Broken photos (deleted file, slow connection): never show the browser's broken-image icon.
+// Small photos (staff faces) become their first initial; bigger ones become a soft blank tile.
+document.addEventListener("error", function (e) {
+  var im = e.target; if (!im || im.tagName !== "IMG" || im.dataset.fb) return; im.dataset.fb = "1";
+  var w = im.getBoundingClientRect().width || im.width || 0;
+  if (w && w <= 90) {
+    var near = im.closest("button,a,li,div"), txt = (im.alt || (near && near.textContent) || "").trim();
+    var s = document.createElement("span"); s.className = "img-fb-i"; s.textContent = (txt.charAt(0) || "•").toUpperCase();
+    s.style.width = s.style.height = Math.round(w) + "px"; im.replaceWith(s);
+  } else { im.removeAttribute("src"); im.classList.add("img-fb"); }
+}, true);
