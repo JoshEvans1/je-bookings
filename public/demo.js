@@ -402,7 +402,7 @@ window.BKDemo = (function () {
       if (!drawLogin()) setTimeout(drawLogin, 300);
     }
     // Floating JE Design button with the other plans
-    var fab = document.createElement("button"); fab.type = "button"; fab.id = "demoFab"; fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-label", "JE Design: other plans and back to JE Design");
+    var fab = document.createElement("button"); fab.type = "button"; fab.id = "demoFab"; if (TRIAL) fab.className = "trial"; fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-label", "JE Design: other plans and back to JE Design");
     fab.innerHTML = JE_LOGO + '<span class="up"><span aria-hidden="true">▲</span> ' + (TRIAL ? "Trial · " + Math.max(0, TRIAL.left) + "d" : "Plans") + '</span>';
     var sheet = document.createElement("div"); sheet.id = "demoSheet"; sheet.hidden = true;
     var trialHtml = TRIAL ? '<div class="dm-trial"><b>Your free trial: ' + Math.max(0, TRIAL.left) + ' day' + (TRIAL.left === 1 ? '' : 's') + ' left</b><span>This is ' + TRIAL.name + ' with your own treatments. Bookings are pretend and saved in this browser only.</span><a href="https://je-design.co.uk/login.html?new=1"><b>Keep it: make it real</b><span aria-hidden="true">→</span></a><a href="#" id="dmEndTrial"><small>End the trial and go back to the demo</small></a></div>' : '';

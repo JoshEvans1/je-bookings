@@ -1598,3 +1598,4 @@ img.img-fb{background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:trans
   body.is-demo #demoFab{padding:7px 10px;gap:6px}
   body.is-demo footer.foot{padding-bottom:70px!important}
 }
+@media(max-width:600px){body.is-demo #demoFab.trial .up{font-size:12px}}
