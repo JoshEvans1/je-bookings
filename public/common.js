@@ -440,3 +440,26 @@ document.addEventListener("error", function (e) {
     s.style.width = s.style.height = Math.round(w) + "px"; im.replaceWith(s);
   } else { im.removeAttribute("src"); im.classList.add("img-fb"); }
 }, true);
+
+// ---- Header: pill tabs, solid Book button, and a slim bar that sticks on bigger screens (not on CLASSIC_HOME sites) ----
+(function () {
+  if ((window.BOOKING_CONFIG || {}).CLASSIC_HOME) return;
+  document.documentElement.classList.add("hdr2");
+  function init() {
+    var h = document.querySelector("header.top"), nav = h && h.querySelector("nav.tabs:not(#tabs)");
+    if (!nav) return;
+    h.classList.add("hdr-sticky");
+    var b = document.createElement("a"); b.className = "tab-brand"; b.href = "index.html"; b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; nav.insertBefore(b, nav.firstChild);
+    var bar = 0;
+    function size() { bar = Math.max(0, h.offsetHeight - nav.offsetHeight - 4); h.style.setProperty("--barh", bar + "px"); }
+    function tick() {
+      var on = window.scrollY > bar + 2;
+      if (on !== h.classList.contains("stuck")) { if (on) b.textContent = (window.BK && window.BK.bizName) || ""; h.classList.toggle("stuck", on); }
+    }
+    size(); tick();
+    window.addEventListener("resize", function () { size(); tick(); });
+    window.addEventListener("scroll", tick, { passive: true });
+    setTimeout(size, 800);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
