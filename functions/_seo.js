@@ -29,8 +29,8 @@ export function pageMeta(info, path, origin) {
   const baseDesc = c.seo_description || clip(firstPara(c.about), 155) || `${name}${area ? " in " + area : ""}. Book your appointment online.`;
   const pages = {
     "index.html": { title: c.seo_title || `${name}${area ? " – " + area : ""}${c.tagline ? " | " + clip(c.tagline, 50) : ""}`, desc: baseDesc },
-    "book.html": { title: `Book online – ${name}`, desc: `Book your appointment with ${name}${area ? " in " + area : ""} online, any time.${svcNames ? " " + clip(svcNames, 100) + "." : ""}` },
-    "services.html": { title: `Services & prices – ${name}`, desc: clip(`Treatments and prices at ${name}${area ? ", " + area : ""}: ${svcNames}.`, 158) },
+    "book.html": { title: `Book Online – ${name}`, desc: `Book your appointment with ${name}${area ? " in " + area : ""} online, any time.${svcNames ? " " + clip(svcNames, 100) + "." : ""}` },
+    "services.html": { title: `Services & Prices – ${name}`, desc: clip(`Treatments and prices at ${name}${area ? ", " + area : ""}: ${svcNames}.`, 158) },
     "gallery.html": { title: `Gallery – ${name}`, desc: `See recent work from ${name}${area ? " in " + area : ""}.` },
     "about.html": { title: `About – ${name}`, desc: clip(firstPara(c.about_me || c.about), 155) || baseDesc },
     "privacy.html": { title: `Privacy – ${name}`, desc: `How ${name} looks after your details.` },
