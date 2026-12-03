@@ -69,7 +69,7 @@
       sunk: hsl(h, ds, 17), foot: hsl(h, ds, 22), "str-a": hsl(h, ds, 22), "str-b": hsl(h, ds, 25), notebg: hsl(h, ds + 10, 30), svcon: hsl(h, ds + 4, 29) };
     return { light: L, dark: D };
   }
-  // Ready-made themes (the first is Lunell's own, kept exactly as designed)
+  // Ready-made themes (the first is the original nude theme)
   var PRESETS = {
     nude: { t: "b", name: "Nude", sw: ["#ead9cc", "#d9bcaa", "#4a3a2f"], css: null },
     rose: { t: "b", name: "Rose", sw: ["#f3dfe2", "#d9a3ad", "#4d2f36"], make: ["#d9a3ad", "#fdf7f8", "#4d2f36"] },
@@ -107,7 +107,7 @@
     t = t || {};
     if (t.preset === "custom" && t.accent) return build(t.accent, t.bg || "#fbf9f7", t.ink || "#3a3330");
     var p = PRESETS[t.preset] || PRESETS.nude;
-    return p.make ? build(p.make[0], p.make[1], p.make[2]) : null; // null = Lunell's built-in nude
+    return p.make ? build(p.make[0], p.make[1], p.make[2]) : null; // null = the built-in nude
   }
   function vars(o) { var out = []; for (var k in o) out.push("--" + k + ":" + o[k]); return out.join(";"); }
   function apply(site) {

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203z"></script>
+<script src="theme.js?v=20261204a"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-title" content="Book">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203z" defer></script>
+<script src="app.js?v=20261204a" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203z">
+<link rel="stylesheet" href="style.css?v=20261204a">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -163,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203z"></script>
-<script src="common.js?v=20261203z"></script>
-<script src="extras.js?v=20261203z" defer></script>
-<script src="qr.js?v=20261203z" defer></script>
-<script src="pay.js?v=20261203z" defer></script>
-<script src="grow.js?v=20261203z" defer></script>
+<script src="config.js?v=20261204a"></script>
+<script src="common.js?v=20261204a"></script>
+<script src="extras.js?v=20261204a" defer></script>
+<script src="qr.js?v=20261204a" defer></script>
+<script src="pay.js?v=20261204a" defer></script>
+<script src="grow.js?v=20261204a" defer></script>
 <script>
 (function(){
 "use strict";
@@ -1260,7 +1260,7 @@ function renderDev(){
     <p class="small">Changes preview straight away on this page. Click <b>Save</b> to put them live.</p>`)
   +sec('dvbr','✎','Logo & name',d.logo_url?'Custom logo':'Built-in logo',`
     <div class="dv-logos">
-      <div class="dv-lg"><span class="opt">Logo (light backgrounds)</span><div class="dv-lgb">${d.logo_url?`<img src="${esc(d.logo_url)}" alt="">`:'<img src="logo.png" alt="">'}</div><label class="ab ab-ns upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="logo_url" hidden></label>${d.logo_url?'<button type="button" class="linkbtn" data-logorm="logo_url">Use Lunell logo</button>':''}</div>
+      <div class="dv-lg"><span class="opt">Logo (light backgrounds)</span><div class="dv-lgb">${d.logo_url?`<img src="${esc(d.logo_url)}" alt="">`:'<img src="logo.png" alt="">'}</div><label class="ab ab-ns upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="logo_url" hidden></label>${d.logo_url?'<button type="button" class="linkbtn" data-logorm="logo_url">Use the original logo</button>':''}</div>
       <div class="dv-lg dark"><span class="opt">Logo (dark mode) – optional</span><div class="dv-lgb">${d.logo_dark_url?`<img src="${esc(d.logo_dark_url)}" alt="">`:d.logo_url?`<img src="${esc(d.logo_url)}" alt="">`:'<img src="logo-light.png" alt="">'}</div><label class="ab ab-ns upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="logo_dark_url" hidden></label>${d.logo_dark_url?'<button type="button" class="linkbtn" data-logorm="logo_dark_url">Remove</button>':''}</div>
     </div>
     <p class="small">PNG with a see-through background works best. The browser-tab icon and app icon are files in the website itself (icon-*.png, favicon.png).</p>

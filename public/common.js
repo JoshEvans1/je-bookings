@@ -323,10 +323,10 @@ window.BK = (() => {
       var tl = function (ink) { return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300"><text x="450" y="185" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-size="' + Math.max(48, Math.min(96, Math.floor(1500 / CFG.NAME.length))) + '" fill="' + ink + '">' + CFG.NAME.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</text></svg>"); };
       s = Object.assign({}, s, { logo_url: tl("#3b2a22"), logo_dark_url: tl("#f4ece6") });
     }
-    if (CFG.NAME) each('img.lg-l[alt]', function (i) { if (/Lunell/.test(i.alt)) i.alt = CFG.NAME; });
-    if (CFG.NAME) each('.foot a[href="index.html"]', function (a) { if (/Lunell/.test(a.textContent)) a.textContent = CFG.NAME; });
-    if (CFG.NAME && /Lunell/.test(document.title)) document.title = document.title.replace(/ – Hair Extensions, Brows, Lashes & Spray Tans/i, "").replace(/Lunell Beauty/g, CFG.NAME);
-    if (CFG.NAME) each('meta[name="apple-mobile-web-app-title"]', function (m) { if (/Lunell/.test(m.content)) m.content = CFG.NAME; });
+    if (CFG.NAME) each('img.lg-l[alt]', function (i) { if (/^Logo$/.test(i.alt)) i.alt = CFG.NAME; });
+    if (CFG.NAME) each('.foot a[href="index.html"]', function (a) { if (/^Home$/.test(a.textContent)) a.textContent = CFG.NAME; });
+    if (CFG.NAME && document.title.indexOf(CFG.NAME) < 0) document.title = (document.title ? document.title + " – " : "") + CFG.NAME;
+    if (CFG.NAME) each('meta[name="apple-mobile-web-app-title"]', function (m) { if (/^Book$/.test(m.content)) m.content = CFG.NAME; });
     if (s.logo_url) {
       each('img.lg-l[src^="logo"]', function (i) { i.src = s.logo_url; });
       each('img.lg-d[src^="logo"]', function (i) { i.src = s.logo_dark_url || s.logo_url; });
@@ -376,20 +376,9 @@ window.BK = (() => {
       sheet.addEventListener("click", function (e) { if (e.target === sheet || (e.target.closest && e.target.closest(".bn-grab"))) { sheet.classList.remove("on"); setTimeout(function () { sheet.hidden = true; }, 200); } });
     }
     each("[data-pkgs]", function (el) { if (!on("packages")) el.hidden = true; });
-    // "Powered by JE Desigd" on the Solo plan's public pages (Team and Max don't show it)
-    var st = window.BK && window.BK.site, feats = (st && st.features) || {};
-    var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO), isDiary = /\/admin(\.html)?$/.test(location.pathname);
-    // Every page: public pages, booking, payments and the diary
-    if (st && ((feats.no_badge !== true) || isDemo || isDiary) && !document.getElementById("jePowered")) { // the diary shows it on every plan (only the business sees it)
-      // always bottom right, on every page
-      var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://booked.je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
-      pw.innerHTML = '<span class="jp-l">Powered by </span><b>JE<i>.</i><span class="jp-l"> Design</span></b>'; document.body.appendChild(pw);
-      if (isDemo) document.body.classList.add("is-demo");
-      // Phones: hide while typing so it never sits over a form box or the keyboard
-      document.addEventListener("focusin", function (e) { if (e.target.matches && e.target.matches("input,textarea,select")) document.body.classList.add("typing"); });
-      document.addEventListener("focusout", function () { document.body.classList.remove("typing"); });
-      document.body.classList.add("has-badge");
-    }
+    // "Powered by JE Design" lives in the footer only (no floating corner badge)
+    var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO);
+    if (isDemo) document.body.classList.add("is-demo");
     // Not on Google until the website provider switches it on
     if (s.search_visible !== true && !document.querySelector('meta[name="robots"]')) { var mr = document.createElement("meta"); mr.name = "robots"; mr.content = "noindex, nofollow"; document.head.appendChild(mr); }
     each('a[href="about.html"]', function (a) { a.hidden = !on("page_about"); if (s.about_label && !a.hasAttribute("data-keep") && !a.closest(".bn-card")) a.textContent = s.about_label; });
@@ -406,8 +395,7 @@ window.BK = (() => {
       if (!ft.querySelector(".foot-l")) { var l = document.createElement("span"); l.className = "foot-l"; while (ft.firstChild) l.appendChild(ft.firstChild); ft.appendChild(l); }
       var tail = ft.querySelector(".foot-l").lastChild; while (tail && tail.nodeType === 3 && /^\s*·?\s*$/.test(tail.nodeValue)) { var pv = tail.previousSibling; tail.parentNode.removeChild(tail); tail = pv; }
       if (el.classList.contains("credit-pill")) { ft.classList.add("has-pill"); ft.appendChild(el);
-        // Only one "Powered by" on screen: the corner badge fades out while the footer one is in view
-        if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { document.body.classList.toggle("badge-hide", es[0].isIntersecting); }, { threshold: 0.1 }).observe(el); } else { ft.querySelector(".foot-l").appendChild(document.createTextNode(" · ")); ft.querySelector(".foot-l").appendChild(el); }
+      } else { ft.querySelector(".foot-l").appendChild(document.createTextNode(" · ")); ft.querySelector(".foot-l").appendChild(el); }
     });
     if (!on("app") && !pubNav) each('link[rel="manifest"]', function (l) { l.parentNode.removeChild(l); });
   }
@@ -418,7 +406,7 @@ window.BK = (() => {
     BK.sb.rpc("staff_public")
   ]).then(function (r) {
     var c = r[0] && r[0].data;
-    if (!c) return cached; // not set up yet (14_platform.sql) – keep Lunell's defaults
+    if (!c) return cached; // not set up yet (14_platform.sql) – keep the defaults
     var team = r[1] && Array.isArray(r[1].data) ? r[1].data.length : 1;
     var site = { theme: c.theme, font: c.font, logo_url: c.logo_url, logo_dark_url: c.logo_dark_url, icon_url: c.icon_url, credit_text: c.credit_text, credit_url: c.credit_url,
       features: c.features, plan: c.plan, plan_name: (c.plans && c.plans[c.plan] && c.plans[c.plan].name) || "", lock_name: !!c.lock_name, search_visible: c.search_visible === true, max_staff: c.max_staff == null ? null : +c.max_staff, about_label: team > 1 ? "About us" : "About me" };
@@ -446,13 +434,14 @@ document.addEventListener("error", function (e) {
   if ((window.BOOKING_CONFIG || {}).CLASSIC_HOME) return;
   document.documentElement.classList.add("hdr2");
   function init() {
-    var h = document.querySelector("header.top"), nav = h && h.querySelector("nav.tabs:not(#tabs)");
+    var h = document.querySelector("header.top"), nav = h && h.querySelector("nav.tabs");
     if (!nav) return;
     h.classList.add("hdr-sticky");
     var b = document.createElement("a"); b.className = "tab-brand"; b.href = "index.html"; b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; nav.insertBefore(b, nav.firstChild);
-    var bar = 0;
-    function size() { bar = Math.max(0, h.offsetHeight - nav.offsetHeight - 4); h.style.setProperty("--barh", bar + "px"); }
+    var bar = 0, nh = -1;
+    function size() { nh = nav.offsetHeight; bar = Math.max(0, h.offsetHeight - nh - 4); h.style.setProperty("--barh", bar + "px"); }
     function tick() {
+      if (nav.offsetHeight !== nh) size();
       var on = window.scrollY > bar + 2;
       if (on !== h.classList.contains("stuck")) { if (on) b.textContent = (window.BK && window.BK.bizName) || ""; h.classList.toggle("stuck", on); }
     }

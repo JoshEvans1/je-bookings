@@ -1,4 +1,4 @@
-/* Lunell service worker
+/* Booking site service worker
    - Makes the site installable as a home-screen app.
    - Ready for booking notifications (push) in a later step.
    - Deliberately caches nothing, so every update you upload shows straight away. */

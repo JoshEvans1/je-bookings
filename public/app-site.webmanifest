@@ -1,8 +1,8 @@
 {
   "id": "/book.html",
-  "name": "Lunell Beauty",
-  "short_name": "Lunell",
-  "description": "Book hair extensions, brows, lashes and spray tans with Lunell Beauty",
+  "name": "Book online",
+  "short_name": "Book",
+  "description": "Book your appointment online",
   "start_url": "/my.html",
   "scope": "/",
   "display": "standalone",

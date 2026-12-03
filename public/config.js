@@ -1,4 +1,4 @@
-// Supabase connection for the Lunell Beauty booking site.
+// Supabase connection for this booking site.
 // Both values are safe to be public – the database security rules protect your data.
 window.BOOKING_CONFIG = {
   SUPABASE_URL: "https://ywtoylfazlhzgyzzoavc.supabase.co",

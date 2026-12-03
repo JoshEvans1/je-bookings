@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203z"></script>
+<script src="theme.js?v=20261204a"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-title" content="Book">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203z" defer></script>
+<script src="app.js?v=20261204a" defer></script>
 <meta name="robots" content="noindex">
-<title>Pay – Lunell Beauty</title>
+<title>Pay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -20,13 +20,13 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203z">
+<link rel="stylesheet" href="style.css?v=20261204a">
 <style>.pay-amt{font:500 40px/1.1 var(--f-head);margin:6px 0 16px}.tipbox{margin:0 0 16px}.tipbox p{margin:0 0 8px}.tips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tips button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 16px var(--f-body);cursor:pointer}.tips button small{font-weight:400;font-size:13px;color:var(--mute)}.tips button[aria-pressed=true]{border-color:var(--accent-strong);background:var(--accent);color:var(--accent-ink)}.tips button[aria-pressed=true] small{color:inherit}.tipc{display:flex;flex-direction:column;gap:4px;margin-top:10px;max-width:200px}.paybtn{width:100%;min-height:54px;font-size:18px;border-radius:14px;cursor:pointer}button.btn.primary{background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--accent-strong);font-weight:600}</style>
 </head>
 <body>
 <header class="top band">
   <div class="wrap">
-    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span></h1></div>
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Logo" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag"></span></h1></div>
     <nav class="tabs" aria-label="Pages"><a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a href="#" aria-current="page">Payment</a><a class="tab-book" href="book.html">Book online</a></nav>
   </div>
 </header>
@@ -34,8 +34,8 @@
   <div class="card login" id="box"><p class="empty">Loading your payment…</p></div>
 </main>
 <footer class="foot"><a href="privacy.html">Privacy</a></footer>
-<script src="config.js?v=20261203z"></script>
-<script src="common.js?v=20261203z"></script>
+<script src="config.js?v=20261204a"></script>
+<script src="common.js?v=20261204a"></script>
 <script>
 (function(){
 "use strict";
@@ -48,7 +48,7 @@ async function load(){
   var r=await BK.sb.rpc('payment_link',{c:code});
   var p=r.data&&r.data[0];
   if(r.error||!p){show('<p class="ok">Link not recognised</p><p>Please use the link from your message, or get in touch with us.</p>');return}
-  if(p.status==='paid'){show('<p class="ok">Already paid</p><p>Thank you'+(p.first_name?', '+esc(p.first_name):'')+' – this payment of <b>'+esc(money(p.amount))+'</b> has been received.</p><p><a href="index.html">Back to Lunell Beauty</a></p>');return}
+  if(p.status==='paid'){show('<p class="ok">Already paid</p><p>Thank you'+(p.first_name?', '+esc(p.first_name):'')+' – this payment of <b>'+esc(money(p.amount))+'</b> has been received.</p><p><a href="index.html">Back to the website</a></p>');return}
   if(p.status!=='pending'){show('<p class="ok">Link no longer active</p><p>This payment request has been cancelled. Please get in touch if you think that’s a mistake.</p>');return}
   var biz=esc((window.BOOKING_CONFIG&&BOOKING_CONFIG.NAME)||BK.bizName||(document.querySelector('img.lg-l')||{}).alt||'us');
   // Older links: straight to Stripe
