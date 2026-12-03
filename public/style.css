@@ -1599,3 +1599,4 @@ img.img-fb{background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:trans
   body.is-demo footer.foot{padding-bottom:70px!important}
 }
 @media(max-width:600px){body.is-demo #demoFab.trial .up{font-size:12px}}
+@media(max-width:600px){body.has-botnav.has-badge #demoSheet{bottom:calc(168px + env(safe-area-inset-bottom))!important}body.has-botnav:not(.has-badge) #demoSheet{bottom:calc(128px + env(safe-area-inset-bottom))!important}}
