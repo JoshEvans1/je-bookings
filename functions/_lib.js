@@ -39,3 +39,18 @@ export async function businessName(site) {
 export function useOwnIcons(host, env) {
   return String(env.OWN_ICON_HOSTS || "lunellbeauty.co.uk").split(/[\s,]+/).filter(Boolean).includes(host);
 }
+
+// The owner's own icon, made from the logo they uploaded in Settings → Your logo (site_config.icon_url).
+// Returns an image Response, or null to fall back to the neutral icon.
+export async function ownerIcon(request, env) {
+  const { site } = await lookup(request, env);
+  if (!site || site.demo || !site.url || !site.key) return null;
+  try {
+    const r = await fetch(site.url + "/rest/v1/site_config?select=icon_url&id=eq.1", { headers: { apikey: site.key, Authorization: "Bearer " + site.key } });
+    const j = r.ok ? await r.json() : null, u = j && j[0] && j[0].icon_url;
+    if (!u || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/brand\//.test(u)) return null;
+    const img = await fetch(u, { cf: { cacheTtl: 3600 } });
+    if (!img.ok) return null;
+    return new Response(img.body, { headers: { "Content-Type": img.headers.get("Content-Type") || "image/png", "Cache-Control": "public, max-age=600" } });
+  } catch (e) { return null; }
+}
