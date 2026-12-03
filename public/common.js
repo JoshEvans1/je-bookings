@@ -410,7 +410,7 @@ document.addEventListener("error", function (e) {
   var im = e.target; if (!im || im.tagName !== "IMG" || im.dataset.fb) return; im.dataset.fb = "1";
   var w = im.getBoundingClientRect().width || im.width || 0;
   if (w && w <= 90) {
-    var near = im.closest("button,a,li,div"), txt = (im.alt || (near && near.textContent) || "").trim();
+    var sib = im.nextElementSibling, near = im.closest("summary,button,a,li,div"), det = !im.closest("summary") && im.closest("details"), dn = det && det.querySelector("summary .ss-t"), st = sib && !/upload|change|remove/i.test(sib.textContent) ? sib.textContent : "", txt = (im.alt || (dn && dn.textContent) || st || (near && near.textContent) || "").trim();
     var s = document.createElement("span"); s.className = "img-fb-i"; s.textContent = (txt.charAt(0) || "•").toUpperCase();
     s.style.width = s.style.height = Math.round(w) + "px"; im.replaceWith(s);
   } else { im.removeAttribute("src"); im.classList.add("img-fb"); }
