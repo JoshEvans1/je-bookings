@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203k"></script>
+<script src="theme.js?v=20261203m"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203k" defer></script>
+<script src="app.js?v=20261203m" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203k">
+<link rel="stylesheet" href="style.css?v=20261203m">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -49,10 +49,18 @@
   <section id="vLogin" class="band wrap" hidden>
     <form id="loginForm" class="card login">
       <div class="card-h">Owner sign in</div>
-      <label>Email or mobile<input name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
-      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-      <button class="primary">Sign in</button>
+      <div class="lm-sw" role="group" aria-label="How to sign in"><button type="button" data-lm="pw" aria-pressed="true">Password</button><button type="button" data-lm="link" aria-pressed="false">Email me a link</button></div>
+      <label><span id="lmWho">Email or mobile</span><input name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label id="lmPw">Password<input name="password" type="password" autocomplete="current-password"></label>
+      <button class="primary" id="lmGo">Sign in</button>
+      <p class="small" id="lmHint" style="margin:0"><button type="button" class="linkbtn" id="lmForgot">Forgotten your password?</button></p>
       <p class="msg" id="loginMsg" role="status"></p>
+    </form>
+    <form id="newPwForm" class="card login" hidden>
+      <div class="card-h">Choose a new password</div>
+      <label>New password<input name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="primary">Save and sign in</button>
+      <p class="msg" id="newPwMsg" role="status"></p>
     </form>
   </section>
 
@@ -155,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203k"></script>
-<script src="common.js?v=20261203k"></script>
-<script src="extras.js?v=20261203k" defer></script>
-<script src="qr.js?v=20261203k" defer></script>
-<script src="pay.js?v=20261203k" defer></script>
-<script src="grow.js?v=20261203k" defer></script>
+<script src="config.js?v=20261203m"></script>
+<script src="common.js?v=20261203m"></script>
+<script src="extras.js?v=20261203m" defer></script>
+<script src="qr.js?v=20261203m" defer></script>
+<script src="pay.js?v=20261203m" defer></script>
+<script src="grow.js?v=20261203m" defer></script>
 <script>
 (function(){
 "use strict";
@@ -213,8 +221,32 @@ async function boot(){
   S.dStaff=S.dStaff||(S.me.role==='staff'&&S.me.id?S.me.id:'all');route();
 }
 function showLogin(msg){$$('.view').forEach(v=>v.hidden=true);$('#tabs').hidden=true;$('#signOut').hidden=true;$('#vLogin').hidden=false;$('#loginMsg').textContent=msg||''}
+// Sign in with a password, or have a one-tap link emailed. "Forgotten your password?" emails a reset link.
+let lmMode='pw';try{if(localStorage.getItem('bk-login-mode')==='link')lmMode='link'}catch(e){}
+function lmSet(m){lmMode=m;const f=$('#loginForm');if(!f)return;$$('[data-lm]',f).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lm===m)));$('#lmPw').hidden=m==='link';f.password.required=m==='pw';$('#lmGo').textContent=m==='link'?'Email me a sign-in link':'Sign in';$('#lmWho').textContent=m==='link'?'Your email':'Email or mobile';$('#lmForgot').hidden=m==='link';$('#loginMsg').textContent='';try{localStorage.setItem('bk-login-mode',m)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#loginForm [data-lm]');if(b)lmSet(b.dataset.lm)});
+if($('#loginForm'))lmSet(lmMode);
+const lmBack=()=>location.href.split('#')[0].split('?')[0];
+$('#lmForgot')&&$('#lmForgot').addEventListener('click',async()=>{
+  const f=$('#loginForm'),em=f.email.value.trim(),m=$('#loginMsg');
+  if(em.indexOf('@')<0){m.textContent='Type your email above, then tap “Forgotten your password?” again.';f.email.focus();return}
+  m.textContent='Sending…';const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:lmBack()});
+  m.textContent=r.error?'Couldn’t send just now. Please try again.':'If that email has a login, a link to choose a new password is on its way. Check junk too.';
+});
+$('#newPwForm')&&$('#newPwForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,m=$('#newPwMsg');if(f.pw.value.length<8){m.textContent='Use at least 8 characters.';return}
+  m.textContent='Saving…';const r=await sb.auth.updateUser({password:f.pw.value});
+  if(r.error){m.textContent='That link has expired. Ask for a new one from the sign-in page.';return}
+  f.hidden=true;$('#loginForm').hidden=false;boot();
+});
 $('#loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target;$('#loginMsg').textContent='Signing in…';
+  e.preventDefault();const f=e.target;
+  if(lmMode==='link'){
+    const em=f.email.value.trim(),m=$('#loginMsg');
+    if(em.indexOf('@')<0){m.textContent='Sign-in links go to your email, so type your email address. (With a password you can use your mobile.)';return}
+    m.textContent='Sending…';const r=await sb.auth.signInWithOtp({email:em,redirectTo:lmBack()});
+    m.textContent=r.error?((r.error.msg||r.error.message||'').match(/rate|seconds/i)?'Please wait a minute before asking for another link.':'Couldn’t send just now. Please try again.'):'Check your email: if it has a login here, a sign-in link is on its way. Check junk too.';return}
+  $('#loginMsg').textContent='Signing in…';
   let em=f.email.value.trim();
   if(em.indexOf('@')<0){/* a mobile: checked with the password on the server, which only then gives back the email */
     if(em.replace(/\D/g,'').length<10){$('#loginMsg').textContent='Check your email or mobile number.';return}
@@ -1306,7 +1338,7 @@ window.LBNav=(function(){
 })();
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
 
-if(!sb)BK.notConfigured();else boot();
+if(!sb)BK.notConfigured();else{const lk=sb.auth.fromLink&&sb.auth.fromLink();if(lk==='recovery'){$$('.view').forEach(v=>v.hidden=true);$('#vLogin').hidden=false;$('#loginForm').hidden=true;$('#newPwForm').hidden=false}else boot()}
 })();
 </script>
 </body>

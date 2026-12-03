@@ -87,6 +87,26 @@ window.BK = (() => {
             saveSession(j); return { data: { session: j }, error: null };
           } catch (e) { return { data: null, error: { message: String(e) } }; }
         },
+        // One-tap sign-in link, and "forgotten password" emails. Both come back to this page with the session in the address.
+        signInWithOtp: async function (o) {
+          try {
+            var r = await fetch(URL + "/auth/v1/otp?redirect_to=" + encodeURIComponent(o.redirectTo || location.href.split("#")[0]), { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email: o.email, create_user: false }) });
+            return r.ok ? { error: null } : { error: (await readJson(r)) || { message: "Couldn't send" } };
+          } catch (e) { return { error: { message: String(e) } }; }
+        },
+        resetPasswordForEmail: async function (email, o) {
+          try {
+            var r = await fetch(URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent((o && o.redirectTo) || location.href.split("#")[0]), { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email: email }) });
+            return r.ok ? { error: null } : { error: (await readJson(r)) || { message: "Couldn't send" } };
+          } catch (e) { return { error: { message: String(e) } }; }
+        },
+        // Arriving from one of those emails: #access_token=…&refresh_token=…&type=magiclink|recovery
+        fromLink: function () {
+          var h = new URLSearchParams(location.hash.slice(1)); if (!h.get("access_token")) return null;
+          saveSession({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_at: Math.floor(Date.now() / 1000) + (+h.get("expires_in") || 3600) });
+          try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+          return h.get("type") || "magiclink";
+        },
         signOut: async function () {
           var s = loadSession(); saveSession(null);
           if (s && s.access_token) { try { await fetch(URL + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + s.access_token } }); } catch (e) {} }

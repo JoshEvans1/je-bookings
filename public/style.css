@@ -1600,3 +1600,8 @@ img.img-fb{background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:trans
 }
 @media(max-width:600px){body.is-demo #demoFab.trial .up{font-size:12px}}
 @media(max-width:600px){body.has-botnav.has-badge #demoSheet{bottom:calc(168px + env(safe-area-inset-bottom))!important}body.has-botnav:not(.has-badge) #demoSheet{bottom:calc(128px + env(safe-area-inset-bottom))!important}}
+/* Diary sign-in: password or email link */
+.lm-sw{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line,#e5ddd6);border-radius:999px;margin:0 0 4px}
+.lm-sw button{border:0;background:none;border-radius:999px;padding:9px 10px;font:inherit;font-size:14px;cursor:pointer;color:inherit;min-height:40px}
+.lm-sw button[aria-pressed=true]{background:var(--ac,#b98f80);color:var(--ac-ink,#fff);font-weight:600}
+#lmForgot{padding:8px 0}
