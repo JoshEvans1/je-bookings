@@ -167,7 +167,7 @@ document.addEventListener('click', async e => {
   }
   if (t.dataset.xsell) {
     const k = t.dataset.xsell, sel = $(`[data-xsellsel="${CSS.escape ? CSS.escape(k) : k}"]`), pkg = (X.pkgList || []).filter(x => x.id === sel.value)[0], p = X.prof[k] || {};
-    if (!pkg || !confirm(`Sell ${pkg.name} (${money(pkg.price)}) to ${p.name || 'this client'}? Take payment in the salon as normal.`)) return;
+    if (!pkg || !confirm(`Sell ${pkg.name} (${money(pkg.price)}) to ${p.name || 'this client'}? Take payment in person as normal.`)) return;
     const exp = new Date(Date.now() + (pkg.valid_days || 365) * 864e5).toISOString().slice(0, 10);
     const r = await sb.from('client_packages').insert({ package_id: pkg.id, name: pkg.name, service_id: pkg.service_id, client_key: k, client_name: p.name || '', phone: p.phone || '', email: p.email || '', sessions_total: pkg.sessions, sessions_left: pkg.sessions, price: pkg.price, expires_on: exp, status: 'active', source: 'salon' });
     if (r.error) { alert('Couldn’t save: ' + errMsg(r.error)); return; }
@@ -522,7 +522,7 @@ async function reports() {
   if (!feat('reports')) {
     const demo = !!(window.BOOKING_CONFIG || {}).DEMO;
     box.innerHTML = `<div class="xcard rp-offer"><h3>Accountant reports <span class="xb">Add-on · £5/month</span></h3>
-      <p>Everything your accountant asks for, ready in one click: takings by month, quarter or tax year, what was paid online and in the salon, vouchers sold and used, packages, refunds and no-shows, broken down by treatment and by team member.</p>
+      <p>Everything your accountant asks for, ready in one click: takings by month, quarter or tax year, what was paid online and in person, vouchers sold and used, packages, refunds and no-shows, broken down by treatment and by team member.</p>
       <ul class="rp-list"><li>Download a full accountant pack (CSV, opens in Excel)</li><li>Print or save a tidy summary as a PDF</li><li>Tax year and VAT-quarter totals worked out for you</li></ul>
       <a class="btn primary" href="https://je-design.co.uk/${demo ? 'pricing.html' : 'account.html?add=reports#plan'}" target="_blank" rel="noopener">${demo ? 'See pricing' : 'Add reports to my plan'}</a>
       <p class="small">${demo ? 'In the Pro demo you can try it out.' : 'Added to your monthly bill. Cancel any time.'}</p></div>`;
