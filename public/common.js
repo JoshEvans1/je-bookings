@@ -1,4 +1,6 @@
 // Shared helpers for every page
+// Friendlier message when the internet drops mid-request (instead of "TypeError: Failed to fetch")
+(function () { if (!window.fetch || window.fetch.__nice) return; var f = window.fetch; var n = function () { return f.apply(this, arguments).catch(function (e) { if (e && e.name === "AbortError") throw e; var er = new Error("Couldn't connect. Check your internet and try again."); er.name = ""; throw er; }); }; n.__nice = true; window.fetch = n; })();
 window.BK = (() => {
   const C = window.BOOKING_CONFIG || {};
   const configured = !!(C.DEMO && window.BKDemo) || C.SUPABASE_URL && !/YOUR-PROJECT-REF/.test(C.SUPABASE_URL) && C.SUPABASE_ANON_KEY && !/PASTE-YOUR/.test(C.SUPABASE_ANON_KEY);
