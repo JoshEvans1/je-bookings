@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261204k"></script>
+<script src="theme.js?v=20261204l"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Book">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261204k" defer></script>
+<script src="app.js?v=20261204l" defer></script>
 <title>Book Online</title>
 <meta name="description" content="Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261204k">
+<link rel="stylesheet" href="style.css?v=20261204l">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -80,8 +80,8 @@
 </main>
 <footer class="foot"><a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261204k"></script>
-<script src="common.js?v=20261204k"></script>
+<script src="config.js?v=20261204l"></script>
+<script src="common.js?v=20261204l"></script>
 <script>
 (function(){
 "use strict";
@@ -168,7 +168,7 @@ function renderSum(){
   const c=S.cfg||{},m=c.noshow_mode,cn=$('#cardNote'),need=s&&m&&m!=='off'&&BK.feat('noshow')&&BK.feat('payments')&&(m==='all'||m==='new'||(m==='services'&&(c.noshow_services||[]).indexOf(s.id)>=0));
   const pk=c.protect_kind||'card',dep=need&&pk!=='card'?depositFor(c,s):0,needDep=need&&pk!=='card';
   if(cn){cn.hidden=!(need&&(pk==='card'||dep>0));if(need&&pk==='card'){const fee=Math.round((+s.price||0)*(+c.noshow_pct||50))/100;cn.innerHTML=BK.icon('shield',16)+'<span>'+(m==='new'?'First visit? ':'')+'You’ll save a card to hold this booking. It’s <b>not charged</b> unless you miss it or cancel less than '+esc(c.cancel_cutoff_hours)+' hours before'+(fee?' (then '+esc(BK.money(fee))+')':'')+'.</span>'}
-    else if(dep>0){const full=dep>=+s.price,left=Math.max(0,(+s.price||0)-dep);cn.innerHTML=BK.icon('card',16)+'<span>'+(m==='new'?'First visit? ':'')+(full?'You’ll pay <b>'+esc(BK.money(dep))+'</b> now to confirm this booking.':'A <b>'+esc(BK.money(dep))+' deposit</b> confirms this booking'+(left?', and the other '+esc(BK.money(left))+(s.price_from?'+':'')+' is paid on the day':'')+'.')+' Cancel at least '+esc(c.cancel_cutoff_hours)+' hours before and you’ll get it back.</span>'}
+    else if(dep>0){const full=dep>=+s.price,left=Math.max(0,(+s.price||0)-dep);cn.innerHTML=BK.icon('card',16)+'<span>'+(m==='new'?'First visit? ':'')+(full?'You’ll pay <b>'+esc(BK.money(dep))+'</b> now to confirm this booking.':'A <b>'+esc(BK.money(dep))+' deposit</b> confirms this booking'+(left?', and the other '+esc(BK.money(left))+(s.price_from?'+':'')+' is paid on the day':'')+'.')+(c.deposit_refund===false?(full?'':' Deposits are non-refundable.'):' Cancel at least '+esc(c.cancel_cutoff_hours)+' hours before and you’ll get it back.')+'</span>'}
     $('#bookBtn').textContent=need&&m!=='new'?(pk==='card'?'Continue – save card':dep>0?(dep>=+s.price?'Continue – pay '+BK.money(dep):'Continue – pay '+BK.money(dep)+' deposit'):'Confirm booking'):'Confirm booking'}
 }
 // Deposits (31_deposits.sql) – same sums as the booking function
