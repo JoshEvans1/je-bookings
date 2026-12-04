@@ -60,8 +60,8 @@ function APPN() { var c = window.BOOKING_CONFIG || {}, s = window.BK && window.B
     panel.innerHTML = '<div class="app-card" role="dialog" aria-modal="true" aria-label="Get the ' + APPN() + ' app"><button type="button" class="app-x" aria-label="Close">×</button><img src="/icon-192.png" alt="" width="64" height="64"><p class="app-title">' + APPN() + ' on your home screen</p><div class="app-box"></div></div>';
     document.body.appendChild(panel);
     var box = panel.querySelector(".app-box");
-    a.addEventListener("click", function (e) { e.preventDefault(); render(box, false); panel.hidden = false; });
-    panel.addEventListener("click", function (e) { if (e.target === panel || e.target.classList.contains("app-x")) panel.hidden = true; });
+    a.addEventListener("click", function (e) { e.preventDefault(); render(box, false); panel.hidden = false; document.body.classList.add("app-open"); });
+    panel.addEventListener("click", function (e) { if (e.target === panel || e.target.classList.contains("app-x")) { panel.hidden = true; document.body.classList.remove("app-open"); } });
     listeners.push(function () { if (!panel.hidden) render(box, false); });
   });
 })();

@@ -760,9 +760,9 @@ img.ss-ic{padding:0}
 .app-ic{display:inline-block;padding:0 4px;border:1px solid var(--line);border-radius:6px;font-size:12px}
 .app-note{font-size:14px;color:var(--mute);margin:6px 0 0}
 .app-ok{margin:0;font-weight:600;color:#3e5a33}
-.app-panel{position:fixed;inset:0;z-index:50;background:rgba(40,28,22,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.app-panel{position:fixed;inset:0;z-index:10002;background:rgba(40,28,22,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .app-panel[hidden]{display:none}
-.app-card{position:relative;width:100%;max-width:440px;background:var(--card);color:var(--ink);border-radius:22px;padding:22px 22px 18px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);text-align:left}
+.app-card{position:relative;width:100%;max-width:440px;max-height:calc(100dvh - 24px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-radius:22px;padding:22px 22px 18px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);text-align:left}
 .app-card img{display:block;border-radius:16px;margin:0 0 10px}
 .app-title{font:500 24px/1.2 var(--f-head);margin:0 0 6px}
 .app-x{position:absolute;top:10px;right:12px;width:40px;height:40px;min-height:40px;border:0;background:none;font-size:26px;color:var(--mute);cursor:pointer}
@@ -1710,3 +1710,6 @@ body{min-height:100vh}
 html.hdr2[data-theme=dark] #tabs .tg-b:hover{background:rgba(255,255,255,.1)}
 @media(max-width:600px){.hdr2 #tabs{padding-bottom:10px}.hdr2 #tabs a,.hdr2 #tabs .tg-b{min-height:38px;padding:8px 14px}}
 
+
+@media(max-width:600px){.app-card{padding:18px 18px 16px}.app-card img{width:52px;height:52px;border-radius:13px}.app-title{font-size:22px;padding-right:36px}}
+body.app-open{overflow:hidden}body.app-open #demoFab,body.app-open #demoSheet{display:none!important}
