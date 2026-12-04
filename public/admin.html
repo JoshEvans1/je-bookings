@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261204o"></script>
+<script src="theme.js?v=20261204p"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Book">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261204o" defer></script>
+<script src="app.js?v=20261204p" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261204o">
+<link rel="stylesheet" href="style.css?v=20261204p">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -163,13 +163,13 @@
   </section>
 </main>
 
-<script src="config.js?v=20261204o"></script>
-<script src="common.js?v=20261204o"></script>
-<script src="extras.js?v=20261204o" defer></script>
-<script src="qr.js?v=20261204o" defer></script>
-<script src="pay.js?v=20261204o" defer></script>
-<script src="grow.js?v=20261204o" defer></script>
-<script src="adbot.js?v=20261204o" defer></script>
+<script src="config.js?v=20261204p"></script>
+<script src="common.js?v=20261204p"></script>
+<script src="extras.js?v=20261204p" defer></script>
+<script src="qr.js?v=20261204p" defer></script>
+<script src="pay.js?v=20261204p" defer></script>
+<script src="grow.js?v=20261204p" defer></script>
+<script src="adbot.js?v=20261204p" defer></script>
 <script>
 (function(){
 "use strict";
@@ -669,6 +669,8 @@ function renderSettings(){
     <p class="small" style="margin:10px 0 0">It goes on your website, booking pages, emails and diary straight away. We also make your browser-tab icon and the icon on your clients' and team's phones from it. A PNG with a see-through background looks best.</p>${BK.site&&BK.site.logo_url&&!/^data:/.test(BK.site.logo_url)?'<p style="margin:8px 0 0"><button type="button" class="ab ab-ns" data-ownlogorm>Remove my logo</button></p>':''}<p class="small msg" id="olMsg" role="status"></p>`))
   +(!(BK.feat('colours')&&window.LBTheme&&can('admin'))?'':sec('col','◐','Colours',(((BK.site&&BK.site.theme)||{}).preset&&LBTheme.PRESETS[BK.site.theme.preset]?LBTheme.PRESETS[BK.site.theme.preset].name:'Your colours')+' · tap one to try it',`<div class="swgrid">${(LBTheme.allowed?LBTheme.allowed(BK.site&&BK.site.plan):Object.keys(LBTheme.PRESETS)).map(k=>{const P=LBTheme.PRESETS[k],on=((BK.site&&BK.site.theme)||{}).preset===k;return `<button type="button" class="swb${on?' on':''}" data-theme="${esc(k)}" aria-pressed="${on}"><span class="sws">${P.sw.map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</span>${esc(P.name)}</button>`}).join('')}</div>
     <p class="small" style="margin:10px 0 0">Your website and diary change straight away. Want a colour that isn't here, or your exact brand colours? Ask JE Design.</p>`))
+  +(!(S.cfg&&('site_style' in S.cfg)&&can('admin'))?'':sec('look','✦','Website style',({classic:'Classic',luxe:'Luxe',bold:'Bold',minimal:'Minimal'})[S.cfg.site_style||'classic']+' · how your home page looks',`<div class="lkpick">${[['classic','Classic','Soft and simple. Your photo behind your welcome.'],['luxe','Luxe','Elegant serif, arched photo. Salons and spas.'],['bold','Bold','Dark, big and loud. Barbers and tattoo studios.'],['minimal','Minimal','Clean white, sharp type, big photo. Nails and lashes.']].map(([k,n,d])=>{const on=(S.cfg.site_style||'classic')===k;return `<button type="button" class="lkp lkp-${k}${on?' on':''}" data-look="${k}" aria-pressed="${on}"><span class="lkp-pv" aria-hidden="true"><i></i><b></b><u></u></span><span class="lkp-t"><b>${n}</b><span class="small">${d}</span></span></button>`}).join('')}</div>
+    <p class="small" style="margin:10px 0 0">Changes straight away. Your colours, logo and words stay the same. <a href="index.html" target="_blank" rel="noopener">See your website</a></p>`))
   +(!BK.feat('texts')?'':sec('sms','✉','Text messages','Reminder '+c.reminder_hours+' hours before'+('staff_texts' in c?(c.staff_texts?' · staff alerts on':' · staff alerts off'):''),`<div class="grid2">
     <label>Send reminder text<select name="reminder_hours">${opt([2,4,12,24,48],c.reminder_hours,v=>v+' hours before')}</select></label></div>
     <p class="small" style="margin:10px 0 0">Clients get a confirmation text when they book, and a reminder at this time before their appointment.</p>
@@ -743,6 +745,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-them
   const k=b.dataset.theme,r=await sb.rpc('set_theme',{p_preset:k});if(r.error){alert((r.error.message||'Couldn’t change colours').replace(/^.*?: /,''));return}
   BK.site=Object.assign({},BK.site,{theme:{preset:k}});if(window.LBTheme){LBTheme.apply({theme:{preset:k},font:BK.site.font});if(LBTheme.save)LBTheme.save(BK.site)}
   $$('[data-theme]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-look]');if(!b||!b.closest('#setForm'))return;
+  const k=b.dataset.look,{data,error}=await sb.from('settings').update({site_style:k}).eq('id',1).select().single();if(error){alert((error.message||'Couldn’t change the style').replace(/^.*?: /,''));return}
+  S.cfg=data;try{localStorage.setItem('bk-look',k)}catch(x){}S.openSec=S.openSec||{};S.openSec.look=true;renderSettings()});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-sphotorm]');if(!t)return;
   const col=t.getAttribute('data-sphotorm')==='home_photo'?'home_photo':'about_photo';
   const {data,error}=await sb.from('settings').update({[col]:''}).eq('id',1).select().single();if(!error){S.cfg=data;renderSettings()}});

@@ -7,6 +7,7 @@
   function apply() {
     var t = saved();
     if (t) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
+    if (window.BK_LOOK === "bold") root.setAttribute("data-theme", "dark"); else if (window.BK_LOOK === "minimal") root.setAttribute("data-theme", "light");
     var dark = current() === "dark";
     var metas = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < metas.length; i++) { metas[i].removeAttribute("media"); var tc = window.LBThemeColors || { light: "#ead9cc", dark: "#6a5249" }; metas[i].setAttribute("content", dark ? tc.dark : tc.light); }
@@ -135,4 +136,31 @@
     save: function (site) { try { localStorage.setItem(KEY, JSON.stringify(site)); } catch (e) {} apply(site); },
     cached: cached };
   var c = cached(); if (c) apply(c);
+})();
+/* Website style ("look"): classic | luxe | bold | minimal. Set by the owner in Settings (settings.site_style),
+   remembered on this device so it's there before the page paints. ?look=bold previews a style. */
+(function () {
+  var KEY = "bk-look", root = document.documentElement, LOOKS = ["classic", "luxe", "bold", "minimal"];
+  if (/\/admin(\.html)?$/.test(location.pathname)) return; // the diary keeps its own look
+  function set(x, keep) {
+    x = LOOKS.indexOf(x) >= 0 ? x : "classic";
+    LOOKS.forEach(function (l) { root.classList.remove("look-" + l); });
+    root.classList.add("look-" + x);
+    // Bold is always dark, Minimal always light: their colours are part of the design
+    if (x === "bold") root.setAttribute("data-theme", "dark");
+    else if (x === "minimal") root.setAttribute("data-theme", "light");
+    else { var t = null; try { t = localStorage.getItem("lb-theme"); } catch (e) {} if (t === "dark" || t === "light") root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+    if (keep !== false) { try { localStorage.setItem(KEY, x); } catch (e) {} }
+    window.BK_LOOK = x;
+    var FURL = { luxe: "family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500", bold: "family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700", minimal: "family=Inter:wght@300;400;500;600;700" }[x];
+    var l = document.getElementById("lb-look-font");
+    if (FURL) { if (!l) { l = document.createElement("link"); l.id = "lb-look-font"; l.rel = "stylesheet"; (document.head || root).appendChild(l); } l.href = "https://fonts.googleapis.com/css2?" + FURL + "&display=swap"; }
+  }
+  var q = null; try { q = new URLSearchParams(location.search).get("look"); } catch (e) {}
+  var pre = null; try { pre = sessionStorage.getItem("bk-look-preview"); } catch (e) {}
+  if (q && LOOKS.indexOf(q) >= 0) { try { sessionStorage.setItem("bk-look-preview", q); } catch (e) {} pre = q; }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  set(pre || saved || "classic", false);
+  // The page tells us the owner's choice once settings load (common.js header())
+  window.LBLook = { LOOKS: LOOKS, set: function (x) { if (pre) return; set(x || "classic"); }, current: function () { return window.BK_LOOK; } };
 })();

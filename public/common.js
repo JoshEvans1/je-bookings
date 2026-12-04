@@ -193,6 +193,7 @@ window.BK = (() => {
   // Tab titles: "Page Name – Business Name" on every page
   var PAGE_T = { "privacy.html": "Privacy", "cancel.html": "Your Appointment", "paid.html": "Payment", "pay.html": "Pay", "form.html": "Consultation Form", "review.html": "Rate Your Visit", "voucher.html": "Gift Voucher", "vouchers.html": "Gift Vouchers", "shop.html": "Shop", "unsub.html": "Unsubscribe", "gallery.html": "Gallery", "my.html": "My Bookings" };
   function header(cfg) {
+    if (cfg && window.LBLook && document.querySelector("nav.tabs:not(#tabs)")) window.LBLook.set(cfg.site_style || "classic"); // the owner's website style
     try { var pg = location.pathname.split("/").pop() || "index.html"; if (cfg && cfg.business_name && PAGE_T[pg]) document.title = PAGE_T[pg] + " – " + cfg.business_name; } catch (e) {}
     if (cfg && cfg.business_name) { window.BK.bizName = cfg.business_name; Array.prototype.forEach.call(document.querySelectorAll('img.lg-l[alt]'), function (i) { if (i.alt) i.alt = cfg.business_name; }); }
     const n = $("#bizName"); if (n) n.textContent = cfg.business_name || "Book an appointment"; const bn = $("#bkName"); if (bn && cfg.business_name) bn.textContent = cfg.business_name;
