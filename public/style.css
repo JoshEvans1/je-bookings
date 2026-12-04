@@ -1709,3 +1709,14 @@ body{min-height:100vh}
 .hdr2 #tabs a.tab-me{margin-left:6px}
 html.hdr2[data-theme=dark] #tabs .tg-b:hover{background:rgba(255,255,255,.1)}
 @media(max-width:600px){.hdr2 #tabs{padding-bottom:10px}.hdr2 #tabs a,.hdr2 #tabs .tg-b{min-height:38px;padding:8px 14px}}
+
+/* ---------- Owner's side "plain" look: white screens, their colour kept on buttons and bookings ---------- */
+html.plain:root{--bg:#f6f7f9;--card:#ffffff;--panel:#f2f3f5;--line:#e4e6ea;--line2:#d3d6dc;--ink:#1d2127;--mute:#6b7280;--soft:#fafbfc;--soft2:#eff1f4;--band:#ffffff;--sunk:#f2f3f5;--foot:#f6f7f9;--str-a:#f7f8fa;--str-b:#eef0f3;--notebg:#f7f8fa;--svcon:#f1f2f5}
+@media screen and (prefers-color-scheme: dark){html.plain:not([data-theme=light]):root{--bg:#101216;--card:#171a1f;--panel:#1d2026;--line:#2a2e35;--line2:#373c45;--ink:#eef0f3;--mute:#9aa1ac;--soft:#191c21;--soft2:#22252c;--band:#14171b;--sunk:#0d0f12;--foot:#14171b;--str-a:#171a1f;--str-b:#1b1e24;--notebg:#22252c;--svcon:#21242a}}
+@media screen{html.plain[data-theme=dark]:root{--bg:#101216;--card:#171a1f;--panel:#1d2026;--line:#2a2e35;--line2:#373c45;--ink:#eef0f3;--mute:#9aa1ac;--soft:#191c21;--soft2:#22252c;--band:#14171b;--sunk:#0d0f12;--foot:#14171b;--str-a:#171a1f;--str-b:#1b1e24;--notebg:#22252c;--svcon:#21242a}}
+html.plain body{background:var(--bg)!important}
+html.plain body::after,html.plain header.top::before,html.plain header.top::after{display:none}
+html.plain header.top{background:var(--band);border-bottom:1px solid var(--line);box-shadow:none}
+html.plain.hdr2 #tabs .tg-b:hover,html.plain.hdr2 header.top nav.tabs a:not(.tab-book):not(.tab-brand):hover{background:var(--panel)}
+.pltg .tg-sun{color:var(--accent-strong)}
+.pltg[aria-pressed=false] .tg-sun{color:var(--accent-ink)}

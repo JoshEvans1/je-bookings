@@ -1,6 +1,10 @@
 /* Light / dark switch. Follows the device until someone taps the switch, then remembers the choice. */
 (function () {
   var KEY = "lb-theme", root = document.documentElement;
+  // Owner's side only: "plain" = clean white screens, their colour kept on buttons and bookings (each device remembers)
+  var PKEY = "bk-plain", isDiary = /\/admin(\.html)?$/.test(location.pathname);
+  function plainOn() { try { return localStorage.getItem(PKEY) === "1"; } catch (e) { return false; } }
+  if (isDiary && plainOn()) root.classList.add("plain");
   function saved() { try { var t = localStorage.getItem(KEY); return t === "dark" || t === "light" ? t : ""; } catch (e) { return ""; } }
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function current() { return saved() || (mq && mq.matches ? "dark" : "light"); }
@@ -31,7 +35,18 @@
       apply();
     });
     var so = document.getElementById("signOut");
-    if (so && so.parentNode === bar) { var end = document.createElement("div"); end.className = "barend"; bar.insertBefore(end, so); end.appendChild(b); end.appendChild(so); }
+    if (so && so.parentNode === bar) { var end = document.createElement("div"); end.className = "barend"; bar.insertBefore(end, so);
+      if (isDiary) {
+        var pb = document.createElement("button"); pb.type = "button"; pb.id = "plainToggle"; pb.className = "themetg pltg";
+        pb.innerHTML = '<span class="sr">Plain white screens</span><span class="tg-track" aria-hidden="true">' +
+          '<svg class="tg-sun" viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M12 3.2c-.4 0-.7.2-.9.5C8.8 7 6.5 10.3 6.5 13.6A5.5 5.5 0 0 0 12 19.1a5.5 5.5 0 0 0 5.5-5.5c0-3.3-2.3-6.6-4.6-9.9-.2-.3-.5-.5-.9-.5z"/></svg>' +
+          '<svg class="tg-moon" viewBox="0 0 24 24" width="14" height="14"><rect x="5" y="5" width="14" height="14" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>' +
+          '<span class="tg-knob"></span></span>';
+        var sync = function () { var on = plainOn(); root.classList.toggle("plain", on); pb.setAttribute("aria-pressed", on ? "true" : "false"); pb.title = on ? "Show your website colours" : "Switch to plain white screens"; };
+        pb.addEventListener("click", function () { try { localStorage.setItem(PKEY, plainOn() ? "0" : "1"); } catch (e) {} sync(); });
+        end.appendChild(pb); sync();
+      }
+      end.appendChild(b); end.appendChild(so); }
     else bar.appendChild(b);
     apply();
   }
