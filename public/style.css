@@ -1713,3 +1713,7 @@ html.hdr2[data-theme=dark] #tabs .tg-b:hover{background:rgba(255,255,255,.1)}
 
 @media(max-width:600px){.app-card{padding:18px 18px 16px}.app-card img{width:52px;height:52px;border-radius:13px}.app-title{font-size:22px;padding-right:36px}}
 body.app-open{overflow:hidden}body.app-open #demoFab,body.app-open #demoSheet{display:none!important}
+/* Diary header before signing in (no tabs yet): proper padding, one tidy row on phones */
+header.top:has(#tabs[hidden]){padding-top:20px;padding-bottom:18px}
+header.top:has(#tabs[hidden]) .bar{flex-wrap:nowrap;align-items:center}
+@media(max-width:600px){header.top:has(#tabs[hidden]) .viewsite{display:none}header.top:has(#tabs[hidden]) .bar>.themetg{position:static;margin-left:auto}header.top:has(#tabs[hidden]){padding-top:14px;padding-bottom:14px}}
