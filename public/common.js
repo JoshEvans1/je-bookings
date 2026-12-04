@@ -392,8 +392,8 @@ window.BK = (() => {
       var el = document.createElement("a");
       el.className = "credit"; el.href = curl; el.target = "_blank"; el.rel = "noopener";
       // The usual credit is the "Powered by JE Desigd" button, on the right of the footer
-      if (!s.credit_text || /JE (Design|Booked)/i.test(ctext)) { el.className = "credit credit-pill"; el.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; el.setAttribute("aria-label", "Powered by JE Design"); }
-      else el.textContent = ctext;
+      if (!s.credit_text || /JE (Design|Booked)/i.test(ctext)) return; // no "Powered by JE Design" credit (Dec 2026); a reseller's own credit still shows
+      el.textContent = ctext;
       if (!ft.querySelector(".foot-l")) { var l = document.createElement("span"); l.className = "foot-l"; while (ft.firstChild) l.appendChild(ft.firstChild); ft.appendChild(l); }
       var tail = ft.querySelector(".foot-l").lastChild; while (tail && tail.nodeType === 3 && /^\s*·?\s*$/.test(tail.nodeValue)) { var pv = tail.previousSibling; tail.parentNode.removeChild(tail); tail = pv; }
       if (el.classList.contains("credit-pill")) { ft.classList.add("has-pill"); ft.appendChild(el);
