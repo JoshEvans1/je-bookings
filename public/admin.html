@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261204c"></script>
+<script src="theme.js?v=20261204d"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Book">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261204c" defer></script>
+<script src="app.js?v=20261204d" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261204c">
+<link rel="stylesheet" href="style.css?v=20261204d">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -163,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261204c"></script>
-<script src="common.js?v=20261204c"></script>
-<script src="extras.js?v=20261204c" defer></script>
-<script src="qr.js?v=20261204c" defer></script>
-<script src="pay.js?v=20261204c" defer></script>
-<script src="grow.js?v=20261204c" defer></script>
+<script src="config.js?v=20261204d"></script>
+<script src="common.js?v=20261204d"></script>
+<script src="extras.js?v=20261204d" defer></script>
+<script src="qr.js?v=20261204d" defer></script>
+<script src="pay.js?v=20261204d" defer></script>
+<script src="grow.js?v=20261204d" defer></script>
 <script>
 (function(){
 "use strict";
@@ -318,7 +318,7 @@ function renderDiary(){
   const dlab={all:'All',booked:'Booked',done:'Done',no_show:'No-show',cancelled:'Cancelled'};
   const cnt=k=>k==='all'?day.length:day.filter(b=>b.status===k).length;
   let dview='timeline';try{dview=localStorage.getItem('bk-dview')||'timeline'}catch(e){}
-  $('#dFil').innerHTML=`<div class="dview" role="group" aria-label="View"><button type="button" data-dview="timeline" aria-pressed="${dview==='timeline'}">${BK.icon('calendar',16)}Timeline</button><button type="button" data-dview="list" aria-pressed="${dview==='list'}">${BK.icon('list',16)}List</button></div>`+
+  $('#dFil').innerHTML=`<div class="dview" role="group" aria-label="View"><button type="button" data-dview="timeline" aria-pressed="${dview==='timeline'}">${BK.icon('calendar',16)}Timeline</button><button type="button" data-dview="list" aria-pressed="${dview==='list'}">${BK.icon('list',16)}List</button></div>`+`<div class="dview dcol" role="group" aria-label="Diary colours"><button type="button" data-dcol="theme" aria-pressed="${!document.documentElement.classList.contains('plain')}"><span class="sw sw-t" aria-hidden="true"></span>Theme</button><button type="button" data-dcol="white" aria-pressed="${document.documentElement.classList.contains('plain')}"><span class="sw sw-w" aria-hidden="true"></span>White</button></div>`+
     `<div class="dfil-s">${Object.keys(dlab).map(k=>`<button type="button" data-df="${k}" aria-pressed="${dFilter===k}">${dlab[k]} <span class="cn">${cnt(k)}</span></button>`).join('')}</div>`;
   const payAll=id=>S.pay.filter(p=>p.booking_id===id);
   const label={booked:'Booked',done:'Done',no_show:'No-show'};
@@ -392,6 +392,7 @@ function renderDiary(){
 // Timeline: tap a booking to see it, tap empty space to add one; More menus on cards
 document.addEventListener('click',e=>{
   const v=e.target.closest('[data-dview]');if(v){try{localStorage.setItem('bk-dview',v.dataset.dview)}catch(x){}renderDiary();return}
+  const dc=e.target.closest('[data-dcol]');if(dc){const w=dc.dataset.dcol==='white';try{localStorage.setItem('bk-plain',w?'1':'0')}catch(x){}document.documentElement.classList.toggle('plain',w);renderDiary();return}
   const sel=e.target.closest('[data-tlsel]');if(sel){S.tlSel=S.tlSel===sel.dataset.tlsel?null:sel.dataset.tlsel;renderDiary();const c=$('#dList .tl-sel');if(c&&S.tlSel)c.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   const body=e.target.closest('.tl-body');if(body&&!e.target.closest('.tl-b')){const tl=body.closest('.tl'),lo=+tl.dataset.lo,px=+tl.dataset.px,st=+tl.dataset.step||15;const r=body.getBoundingClientRect();let m=lo+Math.floor((e.clientY-r.top)/px/st)*st;openAdd(m,body.dataset.tlwho||null);return}
   const mb=e.target.closest('[data-bkm]');
