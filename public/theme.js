@@ -1,10 +1,6 @@
 /* Light / dark switch. Follows the device until someone taps the switch, then remembers the choice. */
 (function () {
   var KEY = "lb-theme", root = document.documentElement;
-  // Diary only: "plain" = white timeline and list, their colour kept on the bookings (each device remembers)
-  var PKEY = "bk-plain", isDiary = /\/admin(\.html)?$/.test(location.pathname);
-  function plainOn() { try { return localStorage.getItem(PKEY) === "1"; } catch (e) { return false; } }
-  if (isDiary && plainOn()) root.classList.add("plain");
   function saved() { try { var t = localStorage.getItem(KEY); return t === "dark" || t === "light" ? t : ""; } catch (e) { return ""; } }
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function current() { return saved() || (mq && mq.matches ? "dark" : "light"); }
