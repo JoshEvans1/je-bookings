@@ -148,6 +148,22 @@ window.BKDemo = (function () {
         }
       });
     }
+    // Nobody should have an empty diary today or tomorrow: top up anyone with under 3 bookings
+    [0, 1].forEach(function (d) {
+      var date = addD(d), h = HOURS_STD[new Date(date + "T12:00:00").getDay()]; if (!h) return;
+      db.staff.forEach(function (p) {
+        var mine = function () { return bk.filter(function (b) { return b.staff_id === p.id && b.date === date && b.status !== "cancelled"; }); };
+        if (mine().length >= 3) return;
+        var opts = db.services.filter(function (s) { return (!p.service_ids || p.service_ids.indexOf(s.id) >= 0) && s.mins >= 20 && s.mins <= 120; }); if (!opts.length) return;
+        for (var t = h[0] + 30; t < h[1] - 30 && mine().length < 4; t += 15) {
+          var s = opts[Math.floor(r() * opts.length)]; if (t + s.mins > h[1]) continue;
+          var clash = mine().some(function (b) { return t < b.end_min && t + s.mins > b.start_min; }); if (clash) continue;
+          var who = B.clients[Math.floor(r() * B.clients.length)];
+          bk.push({ id: "b" + (++n), service_id: s.id, service_name: s.name, mins: s.mins, price: s.price, date: date, start_min: t, end_min: t + s.mins, name: who, phone: "07700 900" + String(100 + (who.split("").reduce(function (a, ch) { return (a * 31 + ch.charCodeAt(0)) % 899; }, 7))).slice(-3), email: null, notes: null, status: "booked", source: r() < 0.7 ? "online" : "admin", created_at: new Date(+TODAY - 2 * 864e5).toISOString(), cancelled_at: null, confirmation_sent_at: new Date().toISOString(), reminder_sent_at: null, review_token: "rv" + n, review_sent_at: null, staff_id: p.id, overlap_ok: false, cancel_token: "00000000-0000-4000-8000-" + String(n).padStart(12, "0") });
+          t += s.mins + 15;
+        }
+      });
+    });
     // Regulars, so the stamp card has something to show
     [[B.clients[0], 5]].forEach(function (c, ci) {
       var tmpl = bk.filter(function (b) { return b.name === c[0]; })[0]; if (!tmpl) return;
