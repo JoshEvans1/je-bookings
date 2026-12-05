@@ -19,7 +19,7 @@ window.BKDemo = (function () {
   var PLANS = {
     starter: { name: "Solo", price: 29, max: 1, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: true, staff_accounts: false, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, packages: true, reports: true, offers: true, colours: true, loyalty: true, staff_pay: false, refer: true, photos: true, shop: true, insights: true, noshow: true, take_payments: true } },
     plus: { name: "Team", price: 45, max: 4, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: true, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, packages: true, reports: true, offers: true, colours: true, loyalty: true, staff_pay: true, refer: true, photos: true, shop: true, insights: true, noshow: true, take_payments: true } },
-    pro: { name: "Team Plus", price: 54, max: 5, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: true, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, packages: true, reports: true, offers: true, colours: true, loyalty: true, staff_pay: true, refer: true, photos: true, shop: true, insights: true, noshow: true, take_payments: true } }
+    pro: { name: "Team+", price: 45, max: 99, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: true, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, packages: true, reports: true, offers: true, colours: true, loyalty: true, staff_pay: true, refer: true, photos: true, shop: true, insights: true, noshow: true, take_payments: true } }
   };
   // Made-up addresses, and Ofcom's drama phone numbers (029 2018 0xxx never connect to anyone)
   var DEMO_AD = { salon: { street: "4 Willow Walk", town: "Cardiff", county: "Cardiff", phone: "029 2018 0101" }, barber: { street: "21 Northgate Street", town: "Newport", county: "Newport", phone: "029 2018 0202" }, nails: { street: "9 Studio Lane", town: "Penarth", county: "Vale of Glamorgan", phone: "029 2018 0303" } };
@@ -134,7 +134,7 @@ window.BKDemo = (function () {
           if (t + s.mins > h[1]) break;
           if (r() < (d < -7 ? 0.5 + 0.2 * ((d + 84) / 77) : d < 0 ? 0.72 : d < 3 ? 0.62 : 0.35)) {
             var pool = d < -7 ? B.clients.concat(EXTRA.slice(0, Math.min(EXTRA.length - 8, 14 + Math.floor((d + 84) * 1.35)))) : d < 0 ? B.clients.concat(EXTRA.slice(-8)) : B.clients, who = pool[Math.floor(r() * pool.length)];
-            bk.push({ id: "b" + (++n), service_id: s.id, service_name: s.name, mins: s.mins, price: s.price, date: date, start_min: t, end_min: t + s.mins, name: who, phone: "07700 900" + String(100 + (who.split("").reduce(function (a, ch) { return (a * 31 + ch.charCodeAt(0)) % 899; }, 7))).slice(-3), email: null, notes: null, status: d < 0 ? (r() < 0.08 ? "no_show" : "done") : (r() < 0.05 ? "cancelled" : "booked"), source: r() < 0.7 ? "online" : "admin", created_at: new Date(+TODAY - 5 * 864e5).toISOString(), cancelled_at: null, confirmation_sent_at: new Date().toISOString(), reminder_sent_at: null, review_token: "rv" + n, review_sent_at: null, staff_id: p.id, overlap_ok: false, cancel_token: "ct" + n });
+            bk.push({ id: "b" + (++n), service_id: s.id, service_name: s.name, mins: s.mins, price: s.price, date: date, start_min: t, end_min: t + s.mins, name: who, phone: "07700 900" + String(100 + (who.split("").reduce(function (a, ch) { return (a * 31 + ch.charCodeAt(0)) % 899; }, 7))).slice(-3), email: null, notes: null, status: d < 0 ? (r() < 0.08 ? "no_show" : "done") : (r() < 0.05 ? "cancelled" : "booked"), source: r() < 0.7 ? "online" : "admin", created_at: new Date(+TODAY - 5 * 864e5).toISOString(), cancelled_at: null, confirmation_sent_at: new Date().toISOString(), reminder_sent_at: null, review_token: "rv" + n, review_sent_at: null, staff_id: p.id, overlap_ok: false, cancel_token: "00000000-0000-4000-8000-" + String(n).padStart(12, "0") });
           }
           t += s.mins + (r() < 0.5 ? 0 : 15);
         }
@@ -143,7 +143,7 @@ window.BKDemo = (function () {
     // Regulars, so the stamp card has something to show
     [[B.clients[0], 5]].forEach(function (c, ci) {
       var tmpl = bk.filter(function (b) { return b.name === c[0]; })[0]; if (!tmpl) return;
-      for (var k = 0; k < c[1]; k++) { var dd = addD(-3 + (k % 3)); bk.push(Object.assign({}, tmpl, { id: "r" + ci + "_" + k, date: dd, status: "done", cancel_token: "rt" + ci + k, review_token: "rr" + ci + k, confirmed_at: null, reminder_sent_at: null })); }
+      for (var k = 0; k < c[1]; k++) { var dd = addD(-3 + (k % 3)); bk.push(Object.assign({}, tmpl, { id: "r" + ci + "_" + k, date: dd, status: "done", cancel_token: "00000000-0000-4000-9000-" + String(ci * 100 + k).padStart(12, "0"), review_token: "rr" + ci + k, confirmed_at: null, reminder_sent_at: null })); }
     });
     bk.forEach(function (b) { b.client_key = ckey(b.phone, b.name); });
     // a few of the upcoming ones have replied Y to their reminder text
@@ -226,6 +226,9 @@ window.BKDemo = (function () {
       if (store.paid.indexOf(b.cancel_token) >= 0 && b.deposit_amount) { b.deposit_status = "paid"; if (!db.payments.some(function (x) { return x.booking_id === b.id; })) db.payments.push({ id: "dp-" + b.id, booking_id: b.id, booking_date: b.date, amount: b.deposit_amount, tip: 0, reward: 0, method: "card", kind: "deposit", status: "paid", paid_at: b.created_at, note: (b.deposit_amount >= b.price ? "Payment: " : "Deposit: ") + b.service_name, client_name: b.name, client_phone: b.phone, stripe_pi: "pi_demo", created_at: b.created_at }); }
     });
     var mineKeys = store.bookings.map(function (b) { return b.client_key; });
+    store.vouchers = store.vouchers || [];
+    store.vouchers.forEach(function (v) { if (!db.vouchers.some(function (x) { return x.id === v.id; })) db.vouchers.unshift(Object.assign({}, v, { status: store.paid.indexOf(v.token) >= 0 ? "active" : "pending" })); });
+    function payUrl(o) { return "demo-pay.html?" + Object.keys(o).map(function (k) { return k + "=" + encodeURIComponent(o[k]); }).join("&"); }
     try { session = JSON.parse(sessionStorage.getItem("demo-session") || "null"); asWho = sessionStorage.getItem("demo-as") || "owner"; } catch (e) {}
     // No email and password in the demo: the sign-in screen offers each person on the team (see persona())
     function ok(d) { return Promise.resolve({ data: d === undefined ? null : JSON.parse(JSON.stringify(d)), error: null }); }
@@ -378,13 +381,25 @@ window.BKDemo = (function () {
       calendar: function () { return [200, {}]; },
       offers: function (b) { if (b.action === "gap") { var wl = db.waitlist.filter(function (w) { return w.date === b.date; }).length; return [200, { ok: true, waitlist: wl, later: b.wait_only ? 0 : db.client_profiles.filter(function (p) { return p.marketing; }).length, delay: wl ? 30 : 0 }]; } var yes = db.client_profiles.filter(function (p) { return p.marketing; }).length; if (b.action === "preview") return [200, { total: yes, emails: b.channel === "text" ? 0 : Math.round(yes * 0.6), texts: b.channel === "email" ? 0 : b.channel === "both" ? Math.round(yes * 0.4) : yes, can_email: true }]; db.offers.unshift({ id: uid(), subject: b.subject, body: b.body, channel: b.channel, emailed: b.channel === "text" ? 0 : Math.round(yes * 0.6), texted: b.channel === "email" ? 0 : Math.round(yes * 0.4), created_at: new Date().toISOString() }); return [200, { ok: true, emailed: db.offers[0].emailed, texted: db.offers[0].texted }]; },
       shop: function (b) {
+        var BN = (BRANDS[key] || BRANDS.salon).name, TK = function () { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); }); };
+        if (b.action === "voucher") {
+          if (!b.name || !b.email || !(+b.amount >= 5)) return [400, { error: "Please add your name, email and an amount." }];
+          var vt = TK(), v = { id: uid(), code: "GIFT" + Math.random().toString(36).slice(2, 6).toUpperCase(), amount: +b.amount, balance: +b.amount, buyer_name: b.name, buyer_email: b.email, buyer_phone: b.phone || "", to_name: b.to_name || "", message: b.message || "", status: "pending", source: "online", expires_on: addD(365), token: vt, created_at: new Date().toISOString() };
+          store.vouchers.push(v); save();
+          return [200, { url: payUrl({ kind: "voucher", t: vt, a: v.amount, p: v.amount, s: "Gift voucher" + (v.to_name ? " for " + v.to_name : ""), b: BN, k: key, r: "voucher.html?t=" + vt + "&paid=1", x: "vouchers.html" }) }];
+        }
+        if (b.action === "package") {
+          var pk = db.packages.filter(function (x) { return x.id === b.package_id; })[0]; if (!pk) return [400, { error: "That package isn't available." }];
+          if (!b.name || !b.email || !b.phone) return [400, { error: "Please add your name, mobile and email." }];
+          return [200, { url: payUrl({ kind: "package", t: TK(), a: pk.price, p: pk.price, s: pk.name, b: BN, k: key, r: "vouchers.html?bought=1", x: "vouchers.html" }) }];
+        }
         if (b.action !== "products") return [400, { error: "In the demo, nothing is charged. On a real site this opens a secure card payment page." }];
         if (!b.name || !b.phone || !b.email) return [400, { error: "Please add your name, mobile and email." }];
         var items = (b.items || []).map(function (it) { var p = db.products.filter(function (x) { return x.id === it.id; })[0]; return p ? { id: p.id, name: p.name, price: p.price, qty: it.qty } : null; }).filter(Boolean);
         var tot = items.reduce(function (t, i) { return t + i.price * i.qty; }, 0);
         db.product_orders.push({ id: uid(), token: uid(), items: items, total: tot, client_name: b.name, phone: b.phone, email: b.email, client_key: ckey(b.phone, b.name), status: "paid", source: "online", paid_at: new Date().toISOString(), created_at: new Date().toISOString() });
         items.forEach(function (i) { db.products.forEach(function (p) { if (p.id === i.id && p.stock !== null) p.stock = Math.max(0, p.stock - i.qty); }); });
-        return [200, { url: "shop.html?paid=1" }];
+        return [200, { url: payUrl({ kind: "order", t: TK(), a: tot, p: tot, s: items.map(function (i) { return (i.qty > 1 ? i.qty + " × " : "") + i.name; }).join(", "), b: BN, k: key, r: "shop.html?paid=1", x: "shop.html" }) }];
       }
     };
     return {
@@ -453,7 +468,7 @@ window.BKDemo = (function () {
     var trialHtml = TRIAL ? '<div class="dm-trial"><b>Your free trial: ' + Math.max(0, TRIAL.left) + ' day' + (TRIAL.left === 1 ? '' : 's') + ' left</b><span>This is ' + TRIAL.name + ' with your own treatments. Bookings are pretend and saved in this browser only.</span><a href="https://je-design.co.uk/login.html?new=1"><b>Keep it: make it real</b><span aria-hidden="true">→</span></a><a href="#" id="dmEndTrial"><small>End the trial and go back to the demo</small></a></div>' : '';
     sheet.innerHTML = trialHtml + (TRIAL ? '' : '<p class="dm-note">Demo with pretend data. It resets when you refresh.</p>')
       + (admin ? (signedIn ? '<a href="#" id="demoSwitch"><span>Signed in as <b>' + me.name + '</b> (' + lvlName + ')</span><small>Switch person</small></a>' : '') + '<a href="index.html"><span>View the website</span><span aria-hidden="true">→</span></a>' : '<h4>Sign in to the diary as</h4>' + (function () { var pp = [db0.staff[0]].concat(P.f.staff_accounts ? db0.staff.filter(function (p) { return p.role === "manager"; }).slice(0, 1).concat(db0.staff.filter(function (p) { return p.role === "lead"; }).slice(0, 1), db0.staff.filter(function (p) { return p.role === "staff"; }).slice(0, 1)) : []); return pp.map(function (p) { var lv = p.role === "owner" ? "owner" : p.role === "manager" ? "manager" : p.role === "lead" ? "lead" : "staff"; return '<a href="admin.html" data-demoas="' + lv + '"><span><b>' + p.name + '</b> <small>' + lvlTxt(lv) + '</small></span><span aria-hidden="true">→</span></a>'; }).join(""); })())
-      + '<hr><h4>Try each plan</h4>' + ["starter", "plus", "pro"].map(function (x) { return '<a href="' + DEMO_URL[x] + (admin ? "/admin.html" : "") + '"' + (x === pl ? ' class="on" aria-current="page"' : '') + '><span><b>' + PLANS[x].name + '</b> <small>' + BRANDS[{ starter: "nails", plus: "barber", pro: "salon" }[x]].name + '</small></span><small>£' + PLANS[x].price + '/mo' + (x === pl ? ' · you’re here' : '') + '</small></a>'; }).join("")
+      + '<hr><h4>Try each plan</h4>' + ["starter", "plus", "pro"].map(function (x) { return '<a href="' + DEMO_URL[x] + (admin ? "/admin.html" : "") + '"' + (x === pl ? ' class="on" aria-current="page"' : '') + '><span><b>' + PLANS[x].name + '</b> <small>' + BRANDS[{ starter: "nails", plus: "barber", pro: "salon" }[x]].name + '</small></span><small>£' + PLANS[x].price + '/mo' + (x === 'pro' ? ' + £9 per extra person' : '') + (x === pl ? ' · you’re here' : '') + '</small></a>'; }).join("")
       + '<hr><a href="https://je-design.co.uk/#demos"><span>← Back to JE Design</span></a><a href="https://je-design.co.uk/call.html"><span><b>Get one for your business</b></span><span aria-hidden="true">→</span></a>';
     sheet.addEventListener("click", function (e) { if (e.target.closest("#dmEndTrial")) { e.preventDefault(); try { localStorage.removeItem("je-trial"); } catch (x) {} location.reload(); } });
     if (TRIAL && TRIAL.left <= 0) {

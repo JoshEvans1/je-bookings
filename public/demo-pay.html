@@ -92,19 +92,21 @@ label{display:block;font-size:13px;color:#3c4257;margin:14px 0 6px;font-weight:5
   var gbp=function(n){return '£'+n.toFixed(2)};
   var $=function(id){return document.getElementById(id)};
   $('biz').textContent=b;$('ini').textContent=(b||'?').charAt(0);
-  var full=a>=p;$('kind').textContent=full?'Pay for your appointment':'Deposit to confirm your booking';
+  var kind=Q.get('kind')||'booking',ret=Q.get('r'),bk=Q.get('x');
+  var full=a>=p;$('kind').textContent=kind==='voucher'?'Gift voucher':kind==='package'?'Package of treatments':kind==='order'?'Your order':full?'Pay for your appointment':'Deposit to confirm your booking';
+  if(kind!=='booking'){document.querySelector('.note').hidden=true;document.title='Pay (demo)'}
   $('amt').textContent=gbp(a);$('today').textContent=gbp(a);$('payTxt').textContent='Pay '+gbp(a);
   if(full)$('leftRow').hidden=true;else $('left').textContent=gbp(p-a);
   var dt=d?new Date(d+'T12:00:00Z'):null;
   $('svc').textContent=(Q.get('s')||'')+(Q.get('w')?' with '+Q.get('w'):'');
   $('when').textContent=dt?dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+', '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):'';
   try{var me=JSON.parse(localStorage.getItem('bk-me')||'null');if(me){$('em').value=me.email||'';$('nm').value=me.name||''}}catch(e){}
-  $('back').href='book.html?dep=cancel&t='+encodeURIComponent(t);
+  $('back').href=bk?bk:'book.html?dep=cancel&t='+encodeURIComponent(t);
   function done(){
     try{var SK='demo-made-'+k,s=JSON.parse(localStorage.getItem(SK)||'null')||{at:Date.now(),bookings:[],cancel:[],paid:[]};if(s.paid.indexOf(t)<0)s.paid.push(t);localStorage.setItem(SK,JSON.stringify(s))}catch(e){}
     var btn=$('pay');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Processing…';
     setTimeout(function(){btn.style.background='#24b47e';btn.innerHTML='<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Paid';
-      setTimeout(function(){location.replace('book.html?dep=ok&t='+encodeURIComponent(t))},700)},1300);
+      setTimeout(function(){location.replace(ret&&/^[a-z-]+\.html(\?|$)/.test(ret)?ret:'book.html?dep=ok&t='+encodeURIComponent(t))},700)},1300);
   }
   $('f').addEventListener('submit',function(e){e.preventDefault();done()});
   $('apple').addEventListener('click',done);

@@ -85,7 +85,6 @@
 
   if (mq.addEventListener) mq.addEventListener("change", enable); else mq.addListener(enable);
   // Arriving with a treatment already picked (a link from the services page): start on the time step
-  var start = function () { enable(); if (on && hasSvc() && /[?&]svc=/.test(location.search)) to(2, false); };
-  if ($("#svcList .svc")) start(); else { var mo = new MutationObserver(function () { if ($("#svcList .svc,#svcList .cat")) { mo.disconnect(); start(); } }); mo.observe($("#svcList"), { childList: true, subtree: true }); setTimeout(function () { mo.disconnect(); if (!head.dataset.go) start(); }, 8000); }
-  head.dataset.go = "";
+  var start = function () { enable(); if (on && hasSvc() && /[?&]s=/.test(location.search)) to(2, false); };
+  if ($("#svcList .svc,#svcList .cat")) start(); else { var mo = new MutationObserver(function () { if ($("#svcList .svc,#svcList .cat")) { mo.disconnect(); start(); } }); mo.observe($("#svcList"), { childList: true, subtree: true }); setTimeout(function () { mo.disconnect(); if (!body.classList.contains("wz")) start(); }, 4000); }
 })();
