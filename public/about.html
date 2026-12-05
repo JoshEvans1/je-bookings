@@ -31,23 +31,37 @@
 </header>
 <p id="note" class="note" role="status" hidden></p>
 
-<main>
-  <section class="band wrap aboutsec aboutpage" aria-labelledby="aHead">
-    <div class="aphoto"><div class="aph-empty"><img class="lg-l" src="monogram.png" alt="" width="300" height="360"><img class="lg-d" src="monogram-light.png" alt="" width="300" height="360"></div><img class="aph-img" src="about.jpg" alt="" width="800" height="1000" onerror="this.style.display='none'"></div>
-    <div class="atext">
+<main class="abpage">
+  <section class="band wrap abx-hero" aria-labelledby="aHead">
+    <div class="abx-ph rvl"><div class="aph-empty"><img class="lg-l" src="monogram.png" alt="" width="300" height="360"><img class="lg-d" src="monogram-light.png" alt="" width="300" height="360"></div><img class="aph-img" src="about.jpg" alt="" width="800" height="1000" onerror="this.style.display='none'"><span class="abx-badge" id="abBadge" hidden></span></div>
+    <div class="abx-txt rvl">
+      <p class="abx-eye" id="aEye">About me</p>
       <h2 class="sec" id="aHead">About me</h2>
       <div id="about" class="about"><p>Loading…</p></div>
+      <div class="abx-cta"><a class="btn primary" href="book.html">Book an appointment</a><a class="btn ghost" id="abTeamBtn" href="#teamSec" hidden>Meet the team</a></div>
     </div>
   </section>
 
+  <section class="wrap abx-stats rvl" id="abStats" aria-label="At a glance" hidden></section>
+
+  <section class="band wrap abx-team" id="teamSec" aria-labelledby="tHead" hidden>
+    <div class="abx-head"><h2 class="sec" id="tHead">Meet the team</h2><p class="abx-sub" id="tSub"></p></div>
+    <div class="abx-tgrid" id="team"></div>
+  </section>
+
   <section class="band wrap qualsec" id="qualSec" aria-labelledby="qHead" hidden>
-    <h2 class="sec" id="qHead">Qualifications</h2>
+    <div class="abx-head"><h2 class="sec" id="qHead">Training &amp; qualifications</h2><p class="abx-sub">So you know you’re in safe hands.</p></div>
     <ul class="quals" id="quals"></ul>
+  </section>
+
+  <section class="band wrap abx-revs" id="abRevs" aria-labelledby="rHead" hidden>
+    <div class="abx-head"><h2 class="sec" id="rHead">In their words</h2><p class="abx-sub" id="rSub"></p></div>
+    <div class="abx-rgrid" id="abRevList"></div>
   </section>
 
   <section class="band ctaband">
     <div class="wrap center">
-      <h2 class="sec">Ready when you are</h2>
+      <h2 class="sec" id="ctaHead">Ready when you are</h2>
       <p>Choose your treatment and a time that suits you – it only takes a minute.</p>
       <a class="btn primary" href="book.html">Book an appointment</a>
     </div>
@@ -61,19 +75,77 @@
 (function(){
 "use strict";
 var BK=window.BK,$=BK.$,esc=BK.esc;
+var STAR='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+var AWARD='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 13.7 7 22l5-3 5 3-1.5-8.3"/><path d="m9.5 9 1.7 1.7L14.5 7.5"/></svg>';
+function stars(n){var r='';for(var i=1;i<=5;i++)r+='<span class="'+(i<=Math.round(n)?'on':'')+'">'+STAR+'</span>';return '<span class="abx-stars" aria-label="'+n.toFixed(1)+' out of 5">'+r+'</span>'}
+function first(n){return String(n||'').trim().split(/\s+/)[0]}
 async function load(){
   var r=await BK.sb.from('settings').select('*').eq('id',1).single();var c=r.data;if(!c)return;
   BK.header(c);
-  var site=await BK.siteReady,us=site&&site.about_label==='About us';
-  $('#aHead').textContent=us?'About us':'About me';document.title=(us?'About Us':'About Me')+' – '+(c.business_name||'');
+  var site=await BK.siteReady,us=site&&site.about_label==='About us',name=c.business_name||'';
+  $('#aEye').textContent=us?'About us':'About me';
+  document.title=(us?'About Us':'About Me')+(name?' – '+name:'');
+  // Paragraphs: the first one is the big opening line
+  var paras=String(c.about_me||c.about||'').split(/\n\s*\n/).map(function(p){return p.trim()}).filter(Boolean);
   var a=$('#about');a.innerHTML='';
-  String(c.about_me||c.about||'').split(/\n\s*\n/).map(function(p){return p.trim()}).filter(Boolean).forEach(function(p){var el=document.createElement('p');el.textContent=p;a.appendChild(el)});
+  $('#aHead').textContent=name||(us?'About us':'About me');
+  paras.forEach(function(p,i){var el=document.createElement('p');el.textContent=p;if(i===0&&paras.length>1)el.className='abx-lead';a.appendChild(el)});
   if(!a.children.length)a.innerHTML='<p>'+(us?'More about the team':'More about me')+' coming soon.</p>';
-  var img=document.querySelector('.aph-img');if(c.about_photo){img.style.display='';img.src=c.about_photo}img.alt=us?'Photo of the team at '+(c.business_name||''):'Photo of the owner of '+(c.business_name||'the business');
+  var img=document.querySelector('.aph-img');if(c.about_photo){img.style.display='';img.src=c.about_photo}img.alt=us?'Photo of the team at '+name:'Photo of the owner of '+(name||'the business');
+  if(!c.about_photo)document.querySelector('.abx-ph').classList.add('abx-noph');
   var q=Array.isArray(c.qualifications)?c.qualifications.filter(function(x){return x&&String(x).trim()}):[];
-  if(q.length){$('#quals').innerHTML=q.map(function(x){return '<li><span class="qi" aria-hidden="true">✓</span>'+esc(x)+'</li>'}).join('');$('#qualSec').hidden=false}
+  if(q.length){$('#quals').innerHTML=q.map(function(x,i){return '<li class="rvl" style="--i:'+i+'"><span class="qi">'+AWARD+'</span><span>'+esc(x)+'</span></li>'}).join('');$('#qualSec').hidden=false}
+
+  // Everything else at once: team, reviews, treatments
+  var revOn=!BK.feat||BK.feat('home_reviews');
+  var x=await Promise.all([BK.sb.rpc('staff_public'),revOn?BK.sb.rpc('reviews_summary'):Promise.resolve({}),revOn?BK.sb.rpc('reviews_public',{n:6}):Promise.resolve({}),BK.sb.from('services').select('id,active').eq('active',true)]);
+  var team=(x[0].data||[]).slice().sort(function(p,q){return (p.sort||0)-(q.sort||0)});
+  var sum=(x[1].data&&x[1].data[0])||{},revs=(x[2].data||[]).filter(function(v){return v.comment}),nsvc=(x[3].data||[]).length;
+
+  // Team cards (only when there's more than one of you)
+  if(team.length>1){
+    $('#tSub').textContent=team.length+' of us, and every one of us loves what we do.';
+    $('#team').innerHTML=team.map(function(p,i){
+      var ph=p.photo_url?'<img src="'+esc(p.photo_url)+'" alt="" loading="lazy">':'<span class="abx-ini" aria-hidden="true">'+esc(first(p.name).charAt(0))+'</span>';
+      var rt=p.reviews>0&&p.rating?'<span class="abx-trate">'+STAR+' '+(+p.rating).toFixed(1)+' <span>('+p.reviews+')</span></span>':'';
+      return '<article class="abx-card rvl" style="--i:'+i+'"><div class="abx-cph'+(p.photo_url?'':' np')+'">'+ph+rt+'</div><div class="abx-cb"><h3>'+esc(p.name)+'</h3>'+(p.job_title?'<p class="abx-job">'+esc(p.job_title)+'</p>':'')+(p.bio?'<p class="abx-bio">'+esc(p.bio)+'</p>':'')+'<a class="abx-book" href="book.html?p='+encodeURIComponent(p.id)+'">Book with '+esc(first(p.name))+' <span aria-hidden="true">→</span></a></div></article>';
+    }).join('');
+    $('#team').style.setProperty('--n',team.length);$('#teamSec').hidden=false;$('#abTeamBtn').hidden=false;
+  }
+
+  // At a glance
+  var st=[];
+  if(sum.reviews>0&&sum.rating)st.push([(+sum.rating).toFixed(1),'average rating',stars(+sum.rating)]);
+  if(sum.reviews>0)st.push([sum.reviews,sum.reviews===1?'happy client review':'client reviews','']);
+  if(nsvc)st.push([nsvc,nsvc===1?'treatment':'treatments to choose from','']);
+  if(team.length>1)st.push([team.length,'in the team',''])
+  else if(q.length)st.push([q.length,q.length===1?'qualification':'qualifications','']);
+  if(st.length>=2){
+    $('#abStats').innerHTML=st.slice(0,4).map(function(s){return '<div class="abx-st"><b data-n="'+esc(s[0])+'">'+esc(s[0])+'</b>'+(s[2]||'')+'<span>'+esc(s[1])+'</span></div>'}).join('');
+    $('#abStats').hidden=false;
+  }
+  if(sum.reviews>0&&sum.rating){var bd=$('#abBadge');bd.innerHTML=STAR+' <b>'+(+sum.rating).toFixed(1)+'</b> from '+sum.reviews+' reviews';bd.hidden=false}
+
+  // Reviews
+  if(revs.length){
+    $('#rSub').textContent=sum.reviews>revs.length?'A few of our '+sum.reviews+' reviews.':'What clients have said.';
+    $('#abRevList').innerHTML=revs.slice(0,3).map(function(v,i){return '<figure class="abx-rev rvl" style="--i:'+i+'">'+stars(+v.rating||5)+'<blockquote>'+esc(v.comment)+'</blockquote><figcaption><b>'+esc(first(v.client_name||v.name||'A client'))+'</b>'+(v.service_name?' · '+esc(v.service_name):'')+(v.staff_name?' with '+esc(first(v.staff_name)):'')+'</figcaption></figure>'}).join('');
+    $('#abRevs').hidden=false;
+  }
+  $('#ctaHead').textContent=team.length>1?'Come and meet us':'Come and say hello';
+  reveal();
 }
-if(!BK.sb)BK.notConfigured();else load().catch(function(){});
+// Gentle fade-up as sections scroll in
+function reveal(){
+  var els=document.querySelectorAll('.abpage .rvl:not(.in)');
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){els.forEach(function(e){e.classList.add('in')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){io.observe(e)});
+  // Count up the numbers
+  document.querySelectorAll('.abx-st b[data-n]').forEach(function(b){var t=b.dataset.n,n=parseFloat(t),dp=(t.split('.')[1]||'').length;if(!(n>0))return;var t0=null;b.textContent=(0).toFixed(dp);
+    var o=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;o.disconnect();(function f(ts){t0=t0||ts;var k=Math.min(1,(ts-t0)/900),e=1-Math.pow(1-k,3);b.textContent=(n*e).toFixed(dp);if(k<1)requestAnimationFrame(f);else b.textContent=t})(performance.now())});o.observe(b)});
+}
+if(!BK.sb)BK.notConfigured();else load().catch(function(e){console.error(e);reveal()});
 })();
 </script>
 </body>

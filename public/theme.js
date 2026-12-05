@@ -141,11 +141,21 @@
    remembered on this device so it's there before the page paints. ?look=bold previews a style. */
 (function () {
   var KEY = "bk-look", root = document.documentElement, LOOKS = ["classic", "luxe", "bold", "minimal"];
-  if (/\/admin(\.html)?$/.test(location.pathname)) return; // the diary keeps its own look
+  if (/\/admin(\.html)?$/.test(location.pathname)) {
+    // The diary keeps its own look. Only the sign-in screen (diary tabs hidden) gets the new header.
+    var lk = null; try { lk = localStorage.getItem(KEY); } catch (e) {}
+    if (!lk || lk === "classic") return;
+    var sync = function () { var t = document.getElementById("tabs"); root.classList.toggle("lk-hdr", !!(t && t.hidden)); };
+    document.addEventListener("DOMContentLoaded", function () {
+      sync(); var t = document.getElementById("tabs"); if (t) new MutationObserver(sync).observe(t, { attributes: true, attributeFilter: ["hidden"] });
+    });
+    return;
+  }
   function set(x, keep) {
     x = LOOKS.indexOf(x) >= 0 ? x : "classic";
     LOOKS.forEach(function (l) { root.classList.remove("look-" + l); });
     root.classList.add("look-" + x);
+    root.classList.toggle("lk-new", x !== "classic"); root.classList.toggle("lk-hdr", x !== "classic");
     // Bold is always dark, Minimal always light: their colours are part of the design
     if (x === "bold") root.setAttribute("data-theme", "dark");
     else if (x === "minimal") root.setAttribute("data-theme", "light");
