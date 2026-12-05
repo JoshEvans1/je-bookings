@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pay deposit (demo)</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+/* A stand-in for the secure card payment page, used only on the demo sites. Nothing is charged. */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;color:#1a1f36;background:#fff;min-height:100vh}
+.demo{background:#fff4d6;color:#6b4e00;text-align:center;padding:9px 14px;font-size:13.5px;border-bottom:1px solid #f1dfa6}
+.demo b{font-weight:600}
+.wrap{display:grid;grid-template-columns:1fr;min-height:calc(100vh - 40px)}
+@media(min-width:900px){.wrap{grid-template-columns:1fr 1fr}.left{background:#f7f8fa;border-right:1px solid #e6e8ee}}
+.left,.right{padding:36px max(6vw,20px)}
+.inner{max-width:420px;margin:0 auto}
+@media(min-width:900px){.left .inner{margin:40px 0 0 auto;padding-right:24px}.right .inner{margin:40px auto 0 24px}}
+.back{display:inline-flex;align-items:center;gap:8px;color:#697386;text-decoration:none;font-size:14px;margin-bottom:28px}
+.back:hover{color:#1a1f36}
+.biz{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:#1a1f36}
+.biz i{width:28px;height:28px;border-radius:7px;background:#1a1f36;color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}
+.lbl{color:#697386;margin:22px 0 2px;font-size:15px}
+.amt{font-size:38px;font-weight:600;letter-spacing:-.02em;margin:0}
+.line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #e6e8ee;font-size:14px}
+.line span:first-child{color:#1a1f36}.line span:last-child{color:#697386;text-align:right}
+.lines{margin-top:26px}
+.tot{font-weight:600;border-bottom:0}
+h2{font-size:18px;font-weight:600;margin:0 0 18px}
+label{display:block;font-size:13px;color:#3c4257;margin:14px 0 6px;font-weight:500}
+.f{border:1px solid #e0e3ea;border-radius:7px;box-shadow:0 1px 1px rgba(0,0,0,.03);overflow:hidden}
+.f input{display:block;width:100%;border:0;padding:11px 12px;font:inherit;color:#1a1f36;background:#fff;outline:0}
+.f .row{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #e0e3ea}
+.f .row input+input{border-left:1px solid #e0e3ea}
+.f:focus-within{border-color:#635bff;box-shadow:0 0 0 3px rgba(99,91,255,.2)}
+.cardrow{position:relative}.cardrow .brands{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
+.brands b{display:inline-block;width:26px;height:17px;border-radius:3px;font-size:8px;line-height:17px;text-align:center;color:#fff;font-weight:700}
+.v{background:#1a1f71}.mc{background:#eb001b}.am{background:#2e77bb}
+.single{border:1px solid #e0e3ea;border-radius:7px;padding:11px 12px;width:100%;font:inherit}
+.pay{margin-top:24px;width:100%;border:0;border-radius:7px;padding:14px;background:#635bff;color:#fff;font:600 16px inherit;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:10px;min-height:50px;box-shadow:0 6px 14px -6px rgba(99,91,255,.6)}
+.pay:hover{background:#544bf0}
+.pay:disabled{opacity:.85;cursor:default}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ok{width:22px;height:22px}
+.ok path{stroke-dasharray:30;stroke-dashoffset:30;animation:dr .35s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.apple{margin-bottom:16px;width:100%;border:0;border-radius:7px;padding:12px;background:#000;color:#fff;font:600 16px inherit;cursor:pointer}
+.or{display:flex;align-items:center;gap:10px;color:#a3acb9;font-size:13px;margin:4px 0 6px}.or::before,.or::after{content:"";flex:1;height:1px;background:#e6e8ee}
+.foot{margin-top:28px;color:#a3acb9;font-size:12.5px;display:flex;gap:8px;align-items:center;justify-content:center}
+.note{font-size:13px;color:#697386;margin:14px 0 0;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="demo"><b>Demo payment page.</b> Nothing is charged. On a real site this is a secure Stripe page.</div>
+<div class="wrap">
+  <section class="left"><div class="inner">
+    <a class="back" id="back" href="book.html">← Back</a>
+    <div class="biz"><i id="ini">W</i><span id="biz">Business</span></div>
+    <p class="lbl" id="kind">Deposit</p>
+    <p class="amt" id="amt">£0.00</p>
+    <div class="lines">
+      <div class="line"><span id="svc">Treatment</span><span id="when"></span></div>
+      <div class="line"><span>Paid today</span><span id="today"></span></div>
+      <div class="line" id="leftRow"><span>Left to pay on the day</span><span id="left"></span></div>
+    </div>
+    <p class="note">Your time is held for 15 minutes while you pay.</p>
+  </div></section>
+  <section class="right"><div class="inner">
+    <button class="apple" type="button" id="apple"> Pay</button>
+    <div class="or">Or pay with card</div>
+    <form id="f">
+      <label for="em">Email</label>
+      <input class="single" id="em" type="email" value="">
+      <label>Card information</label>
+      <div class="f">
+        <div class="cardrow"><input value="4242 4242 4242 4242" aria-label="Card number" inputmode="numeric"><span class="brands"><b class="v">VISA</b><b class="mc">MC</b><b class="am">AMEX</b></span></div>
+        <div class="row"><input value="12 / 34" aria-label="Expiry"><input value="123" aria-label="CVC"></div>
+      </div>
+      <label for="nm">Name on card</label>
+      <input class="single" id="nm" value="">
+      <button class="pay" id="pay"><span id="payTxt">Pay £0.00</span></button>
+    </form>
+    <div class="foot">Powered by <b style="color:#635bff">stripe</b> · Terms · Privacy</div>
+  </div></section>
+</div>
+<script>
+(function(){
+  var Q=new URLSearchParams(location.search),t=Q.get('t')||'',a=+Q.get('a')||0,p=+Q.get('p')||0,k=Q.get('k')||'salon',b=Q.get('b')||'',d=Q.get('d')||'',m=+Q.get('m')||0;
+  var gbp=function(n){return '£'+n.toFixed(2)};
+  var $=function(id){return document.getElementById(id)};
+  $('biz').textContent=b;$('ini').textContent=(b||'?').charAt(0);
+  var full=a>=p;$('kind').textContent=full?'Pay for your appointment':'Deposit to confirm your booking';
+  $('amt').textContent=gbp(a);$('today').textContent=gbp(a);$('payTxt').textContent='Pay '+gbp(a);
+  if(full)$('leftRow').hidden=true;else $('left').textContent=gbp(p-a);
+  var dt=d?new Date(d+'T12:00:00Z'):null;
+  $('svc').textContent=(Q.get('s')||'')+(Q.get('w')?' with '+Q.get('w'):'');
+  $('when').textContent=dt?dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+', '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'):'';
+  try{var me=JSON.parse(localStorage.getItem('bk-me')||'null');if(me){$('em').value=me.email||'';$('nm').value=me.name||''}}catch(e){}
+  $('back').href='book.html?dep=cancel&t='+encodeURIComponent(t);
+  function done(){
+    try{var SK='demo-made-'+k,s=JSON.parse(localStorage.getItem(SK)||'null')||{at:Date.now(),bookings:[],cancel:[],paid:[]};if(s.paid.indexOf(t)<0)s.paid.push(t);localStorage.setItem(SK,JSON.stringify(s))}catch(e){}
+    var btn=$('pay');btn.disabled=true;btn.innerHTML='<span class="spin"></span>Processing…';
+    setTimeout(function(){btn.style.background='#24b47e';btn.innerHTML='<svg class="ok" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Paid';
+      setTimeout(function(){location.replace('book.html?dep=ok&t='+encodeURIComponent(t))},700)},1300);
+  }
+  $('f').addEventListener('submit',function(e){e.preventDefault();done()});
+  $('apple').addEventListener('click',done);
+})();
+</script>
+</body>
+</html>
