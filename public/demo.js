@@ -1,5 +1,5 @@
 // JE Design demo mode: a pretend database that lives in the visitor's browser.
-// Loaded instead of a real database on demo-*.je-design.co.uk. Everything resets on refresh.
+// Loaded instead of a real database on demo-*.je-design.co.uk. Everything resets on refresh, except bookings made in this browser, which are kept for 24 hours (then cleared) so My bookings and the diary show them.
 window.BKDemo = (function () {
   var DEMO_FILES = {};
   var TODAY = new Date(); TODAY.setHours(12, 0, 0, 0);
@@ -218,7 +218,7 @@ window.BKDemo = (function () {
     try { window.BOOKING_CONFIG = window.BOOKING_CONFIG || {}; window.BOOKING_CONFIG.NAME = (BRANDS[key] || BRANDS.salon).name; } catch (e) {}
     var db = seed(key), session = null, asWho = "owner";
     var SK = "demo-made-" + key, store = { at: Date.now(), bookings: [], cancel: [], paid: [] };
-    try { var sv = JSON.parse(localStorage.getItem(SK) || "null"); if (sv && Date.now() - sv.at < 2 * 864e5) store = sv; } catch (e) {}
+    try { var sv = JSON.parse(localStorage.getItem(SK) || "null"); if (sv && Date.now() - sv.at < 864e5) store = sv; } catch (e) {}
     function save() { try { localStorage.setItem(SK, JSON.stringify(store)); } catch (e) {} }
     store.bookings.forEach(function (b) { if (!db.bookings.some(function (x) { return x.id === b.id; })) db.bookings.push(Object.assign({}, b)); });
     db.bookings.forEach(function (b) {
@@ -452,7 +452,7 @@ window.BKDemo = (function () {
         f.classList.add("demo-login"); var sec = f.closest("section"); if (sec) sec.classList.add("demo-login-sec");
         document.body.classList.add("demo-signin"); var hh = function () { var hd = document.querySelector("header.top"); if (hd) document.body.style.setProperty("--hh", hd.offsetHeight + "px"); }; hh(); window.addEventListener("resize", hh);
         var TK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-        f.innerHTML = '<div class="dl-side"><span class="dl-eye"><i></i>Live demo · pretend bookings</span><div class="card-h">Try the diary</div><p class="dl-lead">This is the owner\'s side of ' + B.name + '. Click around as much as you like. Nothing is real, and it all resets when you refresh.</p>'
+        f.innerHTML = '<div class="dl-side"><span class="dl-eye"><i></i>Live demo · pretend bookings</span><div class="card-h">Try the diary</div><p class="dl-lead">This is the owner\'s side of ' + B.name + '. Click around as much as you like. Nothing is real: bookings you make are cleared after 24 hours, and everything else resets when you refresh.</p>'
           + '<ul class="dl-feat">' + ['Your whole day on one screen', 'Add or move a booking in a tap', 'Take deposits and card payments', 'See your takings at a glance'].map(function (t) { return '<li><span>' + TK + '</span>' + t + '</li>'; }).join('') + '</ul></div>'
           + '<div class="dl-main"><h3 class="dl-h">' + (people.length > 1 ? 'Sign in as' : 'Sign in') + '</h3><p class="small dl-sub">' + (people.length > 1 ? 'Each person sees what their level allows, so you can try the permissions too.' : 'You\'re the owner, so you see everything.') + '</p>'
           + '<div class="demo-who">' + people.map(function (p) { var lv = p.role === "owner" ? "owner" : p.role === "manager" ? "manager" : p.role === "lead" ? "lead" : "staff"; return '<button type="button" data-who="' + lv + '"><span class="av">' + p.name.charAt(0) + '</span><span><b>Sign in as ' + p.name + ' (' + (lv === "staff" ? (p.job_title || p.bio.split(" ·")[0].split(" &")[0]) : lv === "lead" ? "Team lead" : lv.charAt(0).toUpperCase() + lv.slice(1)) + ')</b><span class="r">' + ROLE_TXT[lv] + '</span></span></button>'; }).join("") + '</div><p class="small demo-back"><a href="index.html">← Back to the website</a> · <a href="https://je-design.co.uk/pricing.html">See prices</a></p></div>';
@@ -466,7 +466,7 @@ window.BKDemo = (function () {
     fab.innerHTML = JE_LOGO + '<span class="up"><span aria-hidden="true">▲</span> ' + (TRIAL ? "Trial · " + Math.max(0, TRIAL.left) + "d" : "Plans") + '</span>';
     var sheet = document.createElement("div"); sheet.id = "demoSheet"; sheet.hidden = true;
     var trialHtml = TRIAL ? '<div class="dm-trial"><b>Your free trial: ' + Math.max(0, TRIAL.left) + ' day' + (TRIAL.left === 1 ? '' : 's') + ' left</b><span>This is ' + TRIAL.name + ' with your own treatments. Bookings are pretend and saved in this browser only.</span><a href="https://je-design.co.uk/login.html?new=1"><b>Keep it: make it real</b><span aria-hidden="true">→</span></a><a href="#" id="dmEndTrial"><small>End the trial and go back to the demo</small></a></div>' : '';
-    sheet.innerHTML = trialHtml + (TRIAL ? '' : '<p class="dm-note">Demo with pretend data. It resets when you refresh.</p>')
+    sheet.innerHTML = trialHtml + (TRIAL ? '' : '<p class="dm-note">Demo with pretend data. Bookings you make are cleared after 24 hours, and anything else resets when you refresh.</p>')
       + (admin ? (signedIn ? '<a href="#" id="demoSwitch"><span>Signed in as <b>' + me.name + '</b> (' + lvlName + ')</span><small>Switch person</small></a>' : '') + '<a href="index.html"><span>View the website</span><span aria-hidden="true">→</span></a>' : '<h4>Sign in to the diary as</h4>' + (function () { var pp = [db0.staff[0]].concat(P.f.staff_accounts ? db0.staff.filter(function (p) { return p.role === "manager"; }).slice(0, 1).concat(db0.staff.filter(function (p) { return p.role === "lead"; }).slice(0, 1), db0.staff.filter(function (p) { return p.role === "staff"; }).slice(0, 1)) : []); return pp.map(function (p) { var lv = p.role === "owner" ? "owner" : p.role === "manager" ? "manager" : p.role === "lead" ? "lead" : "staff"; return '<a href="admin.html" data-demoas="' + lv + '"><span><b>' + p.name + '</b> <small>' + lvlTxt(lv) + '</small></span><span aria-hidden="true">→</span></a>'; }).join(""); })())
       + '<hr><h4>Try each plan</h4>' + ["starter", "plus", "pro"].map(function (x) { return '<a href="' + DEMO_URL[x] + (admin ? "/admin.html" : "") + '"' + (x === pl ? ' class="on" aria-current="page"' : '') + '><span><b>' + PLANS[x].name + '</b> <small>' + BRANDS[{ starter: "nails", plus: "barber", pro: "salon" }[x]].name + '</small></span><small>£' + PLANS[x].price + '/mo' + (x === 'pro' ? ' + £9 per extra person' : '') + (x === pl ? ' · you’re here' : '') + '</small></a>'; }).join("")
       + '<hr><a href="https://je-design.co.uk/#demos"><span>← Back to JE Design</span></a><a href="https://je-design.co.uk/call.html"><span><b>Get one for your business</b></span><span aria-hidden="true">→</span></a>';
