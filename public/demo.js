@@ -15,7 +15,7 @@ window.BKDemo = (function () {
   }
   var HOURS_STD = { "0": null, "1": [540, 1080], "2": [540, 1080], "3": [540, 1200], "4": [540, 1200], "5": [540, 1080], "6": [540, 960] };
   // One demo per plan, so people can see exactly what they'd get
-  var PLAN = { nails: "starter", barber: "plus", salon: "pro" };
+  var PLAN = { nails: "starter", barber: "plus", salon: "plus" };
   var PLANS = {
     starter: { name: "Solo", price: 29, max: 1, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: true, staff_accounts: false, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, packages: true, reports: true, offers: true, colours: true, loyalty: true, staff_pay: false, refer: true, photos: true, shop: true, insights: true, noshow: true, take_payments: true } },
     plus: { name: "Team", price: 45, max: 4, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: true, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, packages: true, reports: true, offers: true, colours: true, loyalty: true, staff_pay: true, refer: true, photos: true, shop: true, insights: true, noshow: true, take_payments: true } },
@@ -79,6 +79,9 @@ window.BKDemo = (function () {
     if (TRIAL.svcs && TRIAL.svcs.length) { B.cats = [{ id: "main", name: "Treatments" }]; B.svcs = TRIAL.svcs.map(function (x) { return [x[0], +x[1] || 30, +x[2] || 0, "main"]; }); B.staff = B.staff.map(function (p) { return [p[0], p[1], null]; }); }
     B.about = TRIAL.about || (TRIAL.name + " – book online any time.");
   })();
+  // "If you work on your own": a team demo shown as Solo (one person, no staff logins or team pay)
+  var SOLO = false; try { SOLO = !TRIAL && demoKey() !== "nails" && sessionStorage.getItem("demo-solo") === "1"; } catch (e) {}
+  if (SOLO) PLAN[demoKey()] = "starter";
   // Category pages (Services → one page per section): intro and lists for each demo section
   var PAGES = {
     cuts: { intro: "Every cut starts with a proper chat about how you wear your hair day to day. We cut for the way it grows, so it still looks good weeks later.", groups: [{ title: "Cuts we offer", items: [{ n: "Cut & blow-dry", d: "Wash, cut and a blow-dry to finish" }, { n: "Restyle", d: "A brand new look, with a full consultation" }, { n: "Blow-dry", d: "Wash and a bouncy, long-lasting blow-dry" }, { n: "Fringe trim", d: "In and out in 10 minutes" }] }, { title: "Good for", items: [{ n: "Fine hair" }, { n: "Thick hair" }, { n: "Curly & textured" }, { n: "Grown-out styles" }] }] },
@@ -207,6 +210,10 @@ window.BKDemo = (function () {
     var pool = (COMMENTS[key] || COMMENTS.salon).slice(), seen = {};
     function pickFor(svc) { var n = String(svc || "").toLowerCase(), i = pool.findIndex(function (c) { return c[1] && new RegExp(c[1]).test(n); }); if (i < 0) i = pool.findIndex(function (c) { return !c[1]; }); if (i < 0) i = 0; return (pool.splice(i, 1)[0] || ["Lovely, thank you!"])[0]; }
     db.reviews = bk.filter(function (b) { if (b.status !== "done") return false; var fn = b.name.split(" ")[0]; if (seen[fn]) return false; seen[fn] = 1; return true; }).slice(0, 12).map(function (b, i) { return { id: "r" + i, booking_id: b.id, staff_id: b.staff_id, rating: i % 5 === 4 ? 4 : 5, comment: pickFor(b.service_name), client_name: b.name.split(" ")[0], service_name: b.service_name, hidden: false, created_at: new Date(+TODAY - i * 864e5).toISOString() }; });
+    if (SOLO) { // one person: keep the owner and only their bookings, everything else stays the same
+      db.staff = db.staff.slice(0, 1); db.staff_pay = []; db.rent_payments = [];
+      Object.keys(db).forEach(function (t) { if (Array.isArray(db[t]) && t !== "staff" && db[t].length && db[t][0] && "staff_id" in db[t][0]) db[t] = db[t].filter(function (x) { return !x.staff_id || x.staff_id === "p0"; }); });
+    }
     return db;
   }
 
@@ -463,19 +470,21 @@ window.BKDemo = (function () {
     }
     // Floating JE Design button with the other plans
     var fab = document.createElement("button"); fab.type = "button"; fab.id = "demoFab"; if (TRIAL) fab.className = "trial"; fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-label", "JE Design: other plans and back to JE Design");
-    fab.innerHTML = JE_LOGO + '<span class="up"><span aria-hidden="true">▲</span> ' + (TRIAL ? "Trial · " + Math.max(0, TRIAL.left) + "d" : "Plans") + '</span>';
+    fab.innerHTML = JE_LOGO + '<span class="up"><span aria-hidden="true">▲</span> ' + (TRIAL ? "Trial · " + Math.max(0, TRIAL.left) + "d" : SOLO ? "Solo view" : "Other demos") + '</span>';
     var sheet = document.createElement("div"); sheet.id = "demoSheet"; sheet.hidden = true;
     var trialHtml = TRIAL ? '<div class="dm-trial"><b>Your free trial: ' + Math.max(0, TRIAL.left) + ' day' + (TRIAL.left === 1 ? '' : 's') + ' left</b><span>This is ' + TRIAL.name + ' with your own treatments. Bookings are pretend and saved in this browser only.</span><a href="https://je-design.co.uk/login.html?new=1"><b>Keep it: make it real</b><span aria-hidden="true">→</span></a><a href="#" id="dmEndTrial"><small>End the trial and go back to the demo</small></a></div>' : '';
     sheet.innerHTML = trialHtml + (TRIAL ? '' : '<p class="dm-note">Demo with pretend data. Bookings you make are cleared after 24 hours, and anything else resets when you refresh.</p>')
       + (admin ? (signedIn ? '<a href="#" id="demoSwitch"><span>Signed in as <b>' + me.name + '</b> (' + lvlName + ')</span><small>Switch person</small></a>' : '') + '<a href="index.html"><span>View the website</span><span aria-hidden="true">→</span></a>' : '<h4>Sign in to the diary as</h4>' + (function () { var pp = [db0.staff[0]].concat(P.f.staff_accounts ? db0.staff.filter(function (p) { return p.role === "manager"; }).slice(0, 1).concat(db0.staff.filter(function (p) { return p.role === "lead"; }).slice(0, 1), db0.staff.filter(function (p) { return p.role === "staff"; }).slice(0, 1)) : []); return pp.map(function (p) { var lv = p.role === "owner" ? "owner" : p.role === "manager" ? "manager" : p.role === "lead" ? "lead" : "staff"; return '<a href="admin.html" data-demoas="' + lv + '"><span><b>' + p.name + '</b> <small>' + lvlTxt(lv) + '</small></span><span aria-hidden="true">→</span></a>'; }).join(""); })())
-      + '<hr><h4>Try each plan</h4>' + ["starter", "plus", "pro"].map(function (x) { return '<a href="' + DEMO_URL[x] + (admin ? "/admin.html" : "") + '"' + (x === pl ? ' class="on" aria-current="page"' : '') + '><span><b>' + PLANS[x].name + '</b> <small>' + BRANDS[{ starter: "nails", plus: "barber", pro: "salon" }[x]].name + '</small></span><small>£' + PLANS[x].price + '/mo' + (x === 'pro' ? ' + £9 per extra person' : '') + (x === pl ? ' · you’re here' : '') + '</small></a>'; }).join("")
-      + '<hr><a href="https://je-design.co.uk/#demos"><span>← Back to JE Design</span></a><a href="https://je-design.co.uk/call.html"><span><b>Get one for your business</b></span><span aria-hidden="true">→</span></a>';
+      + (key !== "nails" && !TRIAL ? '<a href="#" id="dmSolo"><span><b>' + (SOLO ? "Back to the team view" : "Work on your own?") + '</b> <small>' + (SOLO ? "See it with the whole team (Team £45)" : "See this demo as Solo, £29") + '</small></span><span aria-hidden="true">' + (SOLO ? "↺" : "→") + '</span></a>' : '')
+      + '<hr><h4>Other demos</h4>' + [["nails", "Nails studio", "Solo £29"], ["barber", "Barbers", "Team £45"], ["salon", "Salon", "Team £45"]].map(function (x) { var here = x[0] === key; return '<a href="' + ({ nails: DEMO_URL.starter, barber: DEMO_URL.plus, salon: DEMO_URL.pro })[x[0]] + (admin ? "/admin.html" : "") + '"' + (here ? ' class="on" aria-current="page"' : '') + '><span><b>' + BRANDS[x[0]].name + '</b> <small>' + x[1] + '</small></span><small>' + (here && SOLO ? "Solo £29" : x[2]) + (here ? ' · you’re here' : '') + '</small></a>'; }).join("") + '<p class="dm-note" style="margin:6px 12px 0">More than 4 people? Team+ is £9 a month for each extra person.</p>'
+      + '<hr><a href="https://booked.je-design.co.uk/#demos"><span>← Back to JE Booked</span></a><a href="https://booked.je-design.co.uk/trial.html"><span><b>Try it free for 7 days</b></span><span aria-hidden="true">→</span></a>';
     sheet.addEventListener("click", function (e) { if (e.target.closest("#dmEndTrial")) { e.preventDefault(); try { localStorage.removeItem("je-trial"); } catch (x) {} location.reload(); } });
     if (TRIAL && TRIAL.left <= 0) {
       var ov = document.createElement("div"); ov.id = "dmEnded"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
       ov.innerHTML = '<div><h2>Your free trial has ended</h2><p>We hope you enjoyed trying ' + TRIAL.name + '. Make it real: your own website on your own address, set up for you, with your clients moved over.</p><a class="dm-b1" href="https://je-design.co.uk/login.html?new=1">Make it real</a><a class="dm-b2" href="https://je-design.co.uk/call.html">Book a free call</a><a class="dm-b3" href="#" id="dmEndTrial2">Go back to the demo</a></div>';
       document.body.appendChild(ov); ov.addEventListener("click", function (e) { if (e.target.closest("#dmEndTrial2")) { e.preventDefault(); try { localStorage.removeItem("je-trial"); } catch (x) {} location.reload(); } });
     }
+    sheet.addEventListener("click", function (e) { if (e.target.closest("#dmSolo")) { e.preventDefault(); try { if (SOLO) sessionStorage.removeItem("demo-solo"); else sessionStorage.setItem("demo-solo", "1"); sessionStorage.removeItem("demo-session"); } catch (x) {} location.reload(); } });
     sheet.addEventListener("click", function (e) { if (e.target.closest("#demoSwitch")) { e.preventDefault(); try { sessionStorage.removeItem("demo-session"); } catch (x) {} location.reload(); } });
     fab.addEventListener("click", function () { sheet.hidden = !sheet.hidden; fab.setAttribute("aria-expanded", String(!sheet.hidden)); });
     document.addEventListener("click", function (e) { if (!sheet.hidden && !sheet.contains(e.target) && !fab.contains(e.target)) { sheet.hidden = true; fab.setAttribute("aria-expanded", "false"); } });
