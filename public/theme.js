@@ -1,3 +1,21 @@
+/* First paint: keep the page hidden (just the background) until this business's details are in, so the
+   built-in placeholder content never flashes up first. Never longer than 2 seconds. */
+(function () {
+  var r = document.documentElement; if (/admin\.html|demo-pay/.test(location.pathname) || r.classList.contains("bk-pre")) return;
+  r.classList.add("bk-pre");
+  var st = document.createElement("style"); st.id = "bkPreCss"; st.textContent = "html.bk-pre body>*{opacity:0!important}html.bk-in body>*{transition:opacity .22s ease}";
+  (document.head || r).appendChild(st);
+  var done = false, show = function () { if (done) return; done = true; r.classList.add("bk-in"); r.classList.remove("bk-pre"); };
+  window.BKShow = show; setTimeout(show, 2000);
+  var wait = function () {
+    if (!window.BK || !window.BK.siteReady) return setTimeout(wait, 30);
+    window.BK.siteReady.then(function () {
+      var main = document.querySelector("main"), t = setTimeout(show, 200);
+      if (main && window.MutationObserver) { var mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { mo.disconnect(); requestAnimationFrame(show); }, 60); }); mo.observe(main, { childList: true, subtree: true, characterData: true }); }
+    }, show);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wait); else wait();
+})();
 /* Light / dark switch. Follows the device until someone taps the switch, then remembers the choice. */
 (function () {
   var KEY = "lb-theme", root = document.documentElement;
